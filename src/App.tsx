@@ -40,6 +40,7 @@ export default function App() {
   if (screen === 'shift') return <ShiftScreen key={language} />
   if (screen === 'briefing') return <BriefingScreen key={language} />
   if (screen === 'garage') return <GarageScreen key={language} />
-  if (screen === 'title') return <TitleScreen key={language} />
+  // The title only redraws its texts: the map and the shift behind it keep going (#149).
+  if (screen === 'title') return <TitleScreen />
   return <LevelSelect key={language} />
 }
