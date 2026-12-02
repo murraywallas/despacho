@@ -40,3 +40,20 @@ test.describe('con movimiento reducido', () => {
     expect(await positions()).toBe(before)
   })
 })
+
+test('cambiar el idioma en el inicio cambia los textos sin volver a armar el mapa (#149)', async ({ page }) => {
+  await page.goto('/')
+  const title = page.getByTestId('title-screen')
+  const map = page.getByTestId('title-map')
+  await expect(map.locator('.map-marker--rider')).not.toHaveCount(0)
+  // Una marca en el mapa de ahora: si se volviera a armar, desaparecería.
+  await map.evaluate((element) => element.setAttribute('data-probe', 'same-map'))
+
+  await title.getByTestId('language-switch').getByRole('button', { name: 'English' }).click()
+  await expect(title.getByRole('button', { name: 'Play' })).toBeVisible()
+  await expect(map).toHaveAttribute('data-probe', 'same-map')
+
+  await title.getByTestId('language-switch').getByRole('button', { name: 'Español' }).click()
+  await expect(title.getByRole('button', { name: 'Jugar' })).toBeVisible()
+  await expect(map).toHaveAttribute('data-probe', 'same-map')
+})
