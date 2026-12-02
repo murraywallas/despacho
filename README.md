@@ -6,7 +6,7 @@ llegue caliente y a tiempo.
 
 - **Diseño del juego (GDD) y plan de desarrollo:** https://claude.ai/artifact/JL6dLW2Qt4wmEmNhyNHAwe
 - **Reglas para los agentes y el código:** [`CLAUDE.md`](./CLAUDE.md)
-- **Juego publicado:** _(pegar acá el link de Vercel)_
+- **Juego publicado:** https://despacho-zeta.vercel.app/ (Vercel: se actualiza con cada merge a `main`, y cada Pull Request tiene su propio link de preview)
 
 ## Cómo correrlo en tu computadora
 
