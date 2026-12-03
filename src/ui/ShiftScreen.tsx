@@ -14,10 +14,13 @@ import { ShortcutLegend } from './ShortcutLegend'
 import { TopBar } from './TopBar'
 import { useGameLoop } from './useGameLoop'
 import { useKeyboardShortcuts } from './useKeyboardShortcuts'
+import { useLanguage } from './useLanguage'
 import { useRadio } from './useRadio'
 
 /** The shift being played: top bar, orders, map, riders, and the results when the clock runs out. */
 export function ShiftScreen() {
+  // Changing the language (pause menu) redraws the texts; the map stays as it is (#151).
+  useLanguage()
   const map = useShiftStore((state) => state.map)
   const orders = useShiftStore((state) => state.orderQueue.orders)
   const riders = useShiftStore((state) => state.riders)
