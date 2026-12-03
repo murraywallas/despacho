@@ -1,11 +1,12 @@
 import { expect, test } from '@playwright/test'
-import { longestRideMs, prototype, SHIFT_URL } from './balance.ts'
+import { longestRideMs, prototype } from './balance.ts'
+import { openShift } from './shift.ts'
 
 test.describe.configure({ timeout: 120_000 }) // Simula minutos de turno cuadro por cuadro.
 
 test('la bici se lleva los 2 pedidos del restaurante (Shift saca uno), se cambia el orden y entrega los dos', async ({ page }) => {
   await page.clock.install()
-  await page.goto(SHIFT_URL)
+  await openShift(page)
   const map = page.getByRole('region', { name: /^Mapa de Nørrebro/ })
   const twoWaiting = map.getByRole('button', { name: /pedidos esperando: 2/ }).first()
 

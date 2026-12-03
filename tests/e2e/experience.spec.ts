@@ -1,6 +1,7 @@
 ﻿import { expect, test } from '@playwright/test'
 import { openLevels } from './title.ts'
 import { readFileSync } from 'node:fs'
+import { startShift } from './shift.ts'
 
 const balance = JSON.parse(readFileSync(new URL('../../data/balance.json', import.meta.url), 'utf8')) as {
   riders: { xpPerLevel: number; trainingKr: number; speedBonusPerLevelPct: number; salaryPerLevelKr: number }
@@ -51,6 +52,8 @@ test('el garage muestra el nivel de cada repartidor, un curso lo sube y en el tu
   await garage.getByRole('button', { name: 'Listo, volver al briefing' }).click()
 
   await page.getByRole('button', { name: 'Empezar turno' }).click()
+
+  await startShift(page)
   const riders = page.getByRole('complementary', { name: /Repartidores/ })
   await expect(riders.locator('[data-rider-number="1"]')).toContainText('Nv 2')
   await expect(riders.locator('[data-rider-number="2"]')).toContainText('Nv 1')

@@ -1,5 +1,6 @@
 ﻿import { expect, test } from '@playwright/test'
 import { openLevels } from './title.ts'
+import { startShift } from './shift.ts'
 
 test.describe.configure({ timeout: 120_000 })
 
@@ -40,6 +41,7 @@ test('la cena de Vesterbro avisa la lluvia en el briefing, y en el turno aparece
   await expect(garage.getByTestId('garage-weather')).toContainText('la flota sugerida sale en bicicleta')
   await garage.getByRole('button', { name: 'Listo, volver al briefing' }).click()
   await briefing.getByRole('button', { name: 'Empezar turno' }).click()
+  await startShift(page)
 
   // Todavía no llueve.
   await expect(page.getByTestId('shift-time')).toBeVisible()

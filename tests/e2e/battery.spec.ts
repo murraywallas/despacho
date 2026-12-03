@@ -1,11 +1,12 @@
 import { expect, test } from '@playwright/test'
-import { prototype, SHIFT_URL } from './balance.ts'
+import { prototype } from './balance.ts'
+import { openShift } from './shift.ts'
 
 test.describe.configure({ timeout: 90_000 })
 
 test('la tarjeta del monopatín muestra su batería, que baja con el viaje', async ({ page }) => {
   await page.clock.install()
-  await page.goto(SHIFT_URL)
+  await openShift(page)
   const riderPanel = page.getByRole('complementary', { name: /Repartidores/ })
   const scooter = riderPanel.locator('[data-rider-number="3"]')
   await expect(scooter).toContainText('Monopatín')

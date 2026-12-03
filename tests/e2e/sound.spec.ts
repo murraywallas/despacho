@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test'
 import { SHIFT_URL } from './balance.ts'
+import { startShift } from './shift.ts'
 
 test('los sonidos cargan al primer clic, sin errores, y el silencio se recuerda entre partidas', async ({ page }) => {
   const errors: string[] = []
@@ -16,10 +17,11 @@ test('los sonidos cargan al primer clic, sin errores, y el silencio se recuerda 
   const mute = page.getByTestId('sound-mute')
   await expect(mute).toHaveAttribute('aria-pressed', 'false')
 
-  // Hasta que el jugador toca la página no se pide ningún sonido; después, los siete.
+  // Hasta que el jugador toca la página no se pide ningún sonido; después ("Comenzar turno"), los siete.
   expect(loaded).toHaveLength(0)
-  await mute.click()
+  await startShift(page)
   await expect.poll(() => loaded.length).toBe(7)
+  await mute.click()
   await expect(mute).toHaveAttribute('aria-pressed', 'true')
 
   // Se recuerda al volver a abrir el juego, y la tecla M lo cambia.

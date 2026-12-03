@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test'
 import { openLevels } from './title.ts'
+import { startShift } from './shift.ts'
 
 test.describe.configure({ timeout: 90_000 })
 
@@ -23,6 +24,7 @@ test('el almuerzo de Frederiksberg avisa el viento del oeste, y en el turno una 
   await expect(wind).toContainText('Viento de 12:07 a 12:43')
   await expect(wind).toContainText('Sopla del oeste')
   await briefing.getByRole('button', { name: 'Empezar turno' }).click()
+  await startShift(page)
 
   await expect(page.getByTestId('shift-time')).toBeVisible()
   await expect(page.getByTestId('wind-arrow')).toHaveCount(0)

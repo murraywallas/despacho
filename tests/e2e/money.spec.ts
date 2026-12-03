@@ -1,6 +1,7 @@
 ﻿import { expect, test } from '@playwright/test'
 import { openLevels } from './title.ts'
 import { fastestSpeed, prototype, startingKr } from './balance.ts'
+import { startShift } from './shift.ts'
 
 test.describe.configure({ timeout: 90_000 }) // Juega un turno entero con el reloj falso.
 
@@ -12,6 +13,7 @@ test('los resultados muestran el dinero del turno y el total queda guardado al r
   await openLevels(page)
   await page.getByTestId('level-card').first().click()
   await page.getByRole('button', { name: 'Empezar turno' }).click()
+  await startShift(page)
   await page.getByRole('button', { name: `${fastestSpeed}x`, exact: true }).click()
   await page.clock.runFor((prototype.shift.durationSec * 1000) / fastestSpeed + 2000)
   await expect(page.getByTestId('results')).toBeVisible()

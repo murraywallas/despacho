@@ -1,10 +1,11 @@
 import { expect, test } from '@playwright/test'
-import { prototype, SHIFT_URL } from './balance.ts'
+import { prototype } from './balance.ts'
+import { openShift } from './shift.ts'
 
 test.describe.configure({ timeout: 60_000 }) // Espera pedidos con el reloj real: con la máquina cargada, 30 s no alcanzan.
 
 test('reasignar un pedido a otro repartidor y llamar al cliente una vez por turno', async ({ page }) => {
-  await page.goto(SHIFT_URL)
+  await openShift(page)
   await page.getByRole('button', { name: '2x', exact: true }).click()
   const orders = page.getByRole('complementary', { name: /Pedidos/ }).getByTestId('order-card')
   await expect(orders).toHaveCount(1, { timeout: (prototype.orders.spawnIntervalSec * 1000) / 2 + 5000 })

@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test'
-import { fastestSpeed, prototype, SHIFT_URL, shiftEndsAt, shiftStartsAt } from './balance.ts'
+import { fastestSpeed, prototype, shiftEndsAt, shiftStartsAt } from './balance.ts'
+import { openShift, startShift } from './shift.ts'
 
 // El turno se acorta con el reloj falso de Playwright: corre a la velocidad más alta y se adelanta de golpe.
 test.describe.configure({ timeout: 120_000 }) // Simula minutos de turno cuadro por cuadro.
@@ -12,7 +13,7 @@ test('al terminar el turno aparecen los resultados y "Jugar otra vez" vuelve al 
     }
   })
   await page.clock.install()
-  await page.goto(SHIFT_URL)
+  await openShift(page)
   await page.getByRole('button', { name: `${fastestSpeed}x`, exact: true }).click()
 
   const shiftMs = (prototype.shift.durationSec * 1000) / fastestSpeed
@@ -42,6 +43,7 @@ test('al terminar el turno aparecen los resultados y "Jugar otra vez" vuelve al 
   const briefing = page.getByTestId('briefing')
   await expect(briefing.getByRole('button', { name: 'Garage' })).toBeVisible()
   await briefing.getByRole('button', { name: 'Empezar turno' }).click()
+  await startShift(page)
 
   await expect(page.getByRole('dialog')).toHaveCount(0)
   await expect(page.getByTestId('shift-time')).toHaveText(shiftStartsAt)

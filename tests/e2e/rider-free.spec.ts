@@ -1,5 +1,6 @@
 ﻿import { expect, test, type Locator, type Page } from '@playwright/test'
-import { longestRideMs, prototype, SHIFT_URL } from './balance.ts'
+import { longestRideMs, prototype } from './balance.ts'
+import { openShift } from './shift.ts'
 
 test.describe.configure({ timeout: 120_000 }) // Simula minutos de turno cuadro por cuadro.
 
@@ -14,7 +15,7 @@ async function runUntil(page: Page, locator: Locator, text: string, maxMs: numbe
 
 test('al terminar la entrega, la radio avisa que el repartidor quedó libre y su tarjeta se destaca hasta elegirlo', async ({ page }) => {
   await page.clock.install()
-  await page.goto(SHIFT_URL)
+  await openShift(page)
   const radio = page.getByTestId('radio')
   await page.clock.runFor(prototype.orders.spawnIntervalSec * 1000 + 500)
 

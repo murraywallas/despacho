@@ -1,0 +1,62 @@
+/* Antes del turno: ubicar a los repartidores y comenzar. Abajo, al centro del mapa. */
+.placement {
+  position: absolute;
+  bottom: calc(var(--gutter) * 2);
+  left: var(--panel-left-w);
+  right: var(--panel-right-w);
+  z-index: var(--z-popups);
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: max-content;
+  max-width: min(560px, calc(100% - var(--panel-left-w) - var(--panel-right-w) - 2 * var(--gutter)));
+  padding: 12px 14px 12px 16px;
+  border: 1px solid var(--accent);
+  border-radius: var(--radius-lg);
+}
+
+.placement__text {
+  display: grid;
+  gap: 2px;
+}
+
+.placement__title {
+  margin: 0;
+  font-weight: 600;
+}
+
+.placement__hint {
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--ink-quiet);
+}
+
+.placement__start {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 18px;
+  border: 1px solid var(--ink);
+  border-radius: var(--radius);
+  background: var(--accent);
+  color: var(--accent-ink);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.placement__start:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+/* Mientras se ubican, los repartidores se arrastran. */
+.map-view--placing .map-marker--rider {
+  cursor: grab;
+}
+
+.map-view--placing .map-marker--rider.map-marker--dragging {
+  cursor: grabbing;
+}

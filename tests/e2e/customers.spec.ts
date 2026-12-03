@@ -1,12 +1,13 @@
 import { readFileSync } from 'node:fs'
 import { expect, test } from '@playwright/test'
-import { prototype, SHIFT_URL } from './balance.ts'
+import { prototype } from './balance.ts'
+import { openShift } from './shift.ts'
 
 const names = JSON.parse(readFileSync(new URL('../../data/names.json', import.meta.url), 'utf8')) as { first: string[]; last: string[] }
 
 test('cada pedido dice quién lo pidió y en qué calle vive; el punto del cliente también', async ({ page }) => {
   await page.clock.install()
-  await page.goto(SHIFT_URL)
+  await openShift(page)
   await page.clock.runFor(prototype.orders.spawnIntervalSec * 1000 + 500)
   await page.keyboard.press('Space')
 

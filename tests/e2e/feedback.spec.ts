@@ -1,7 +1,8 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import { expect, test, type Locator, type Page } from '@playwright/test'
-import { longestRideMs, prototype, SHIFT_URL } from './balance.ts'
+import { longestRideMs, prototype } from './balance.ts'
+import { openShift } from './shift.ts'
 
 test.describe.configure({ timeout: 120_000 }) // Simula minutos de turno cuadro por cuadro.
 
@@ -33,7 +34,7 @@ async function watchDeliveryFx(page: Page) {
 test('la radio cuenta el pedido nuevo, la salida del restaurante y la entrega, con su momento en el mapa', async ({ page }) => {
   await watchDeliveryFx(page)
   await page.clock.install()
-  await page.goto(SHIFT_URL)
+  await openShift(page)
   const radio = page.getByTestId('radio')
   await expect(radio).toContainText('Sin novedades')
 
@@ -57,7 +58,7 @@ test('la radio cuenta el pedido nuevo, la salida del restaurante y la entrega, c
 
 test('la radio avisa la cancelación y se puede ocultar (y queda oculta al recargar)', async ({ page }) => {
   await page.clock.install()
-  await page.goto(SHIFT_URL)
+  await openShift(page)
   const radio = page.getByTestId('radio')
   const { spawnIntervalSec, deadlineSec, cancelAfterSec } = prototype.orders
   await page.clock.runFor((spawnIntervalSec + deadlineSec + cancelAfterSec) * 1000 + 1000)
@@ -73,7 +74,7 @@ test('la radio avisa la cancelación y se puede ocultar (y queda oculta al recar
 test('con movimiento reducido, el pulso de urgencia solo se funde (no crece)', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.clock.install()
-  await page.goto(SHIFT_URL)
+  await openShift(page)
   const { spawnIntervalSec, deadlineSec, urgentBelowSec } = prototype.orders
   await page.clock.runFor((spawnIntervalSec + deadlineSec - urgentBelowSec) * 1000 + 1000)
   const urgent = page.locator('.order-card--urgent').first()

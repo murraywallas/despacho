@@ -1,9 +1,9 @@
 import { expect, test } from '@playwright/test'
 import { openLevels } from './title.ts'
-import { SHIFT_URL } from './balance.ts'
+import { openShift } from './shift.ts'
 
 test('Esc sin nada elegido abre el menú de pausa y frena el juego; Esc lo cierra y sigue', async ({ page }) => {
-  await page.goto(SHIFT_URL)
+  await openShift(page)
   await page.keyboard.press('Escape')
   const menu = page.getByRole('dialog', { name: 'Pausa' })
   await expect(menu).toBeVisible()
@@ -16,7 +16,7 @@ test('Esc sin nada elegido abre el menú de pausa y frena el juego; Esc lo cierr
 })
 
 test('con teclado: tamaño de texto al 130 % y colores para daltonismo, y se recuerdan al recargar', async ({ page }) => {
-  await page.goto(SHIFT_URL)
+  await openShift(page)
   const textScale = () => page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--text-scale').trim())
   const urgent = () => page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--urgent').trim())
   const clockSize = () =>
@@ -41,7 +41,7 @@ test('con teclado: tamaño de texto al 130 % y colores para daltonismo, y se rec
 })
 
 test('movimiento reducido desde el menú, aunque el sistema no lo pida', async ({ page }) => {
-  await page.goto(SHIFT_URL)
+  await openShift(page)
   const motion = () => page.evaluate(() => document.documentElement.dataset.motion)
   expect(await motion()).toBe('full')
   await page.keyboard.press('Escape')

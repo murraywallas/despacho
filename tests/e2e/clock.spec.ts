@@ -1,10 +1,11 @@
 import { expect, test } from '@playwright/test'
-import { clockSpeeds, gameMinuteMs, SHIFT_URL } from './balance.ts'
+import { clockSpeeds, gameMinuteMs } from './balance.ts'
+import { openShift } from './shift.ts'
 
 test.describe.configure({ timeout: 60_000 }) // Espera minutos de juego con el reloj real: con la máquina cargada, 30 s no alcanzan.
 
 test('el reloj baja y la barra espaciadora lo pausa y lo reanuda', async ({ page }) => {
-  await page.goto(SHIFT_URL)
+  await openShift(page)
   const time = page.getByTestId('shift-time')
 
   const start = await time.textContent()
@@ -22,7 +23,7 @@ test('el reloj baja y la barra espaciadora lo pausa y lo reanuda', async ({ page
 })
 
 test('pausa y velocidades 1x / 2x / 3x desde la planilla; la barra espaciadora sigue pausando', async ({ page }) => {
-  await page.goto(SHIFT_URL)
+  await openShift(page)
 
   const speeds = page.getByRole('group', { name: 'Velocidad del reloj' })
   await expect(speeds.getByRole('button')).toHaveText(clockSpeeds.map((speed) => `${speed}x`))
@@ -48,7 +49,7 @@ test('pausa y velocidades 1x / 2x / 3x desde la planilla; la barra espaciadora s
 
 test('la barra del turno avanza con el reloj', async ({ page }) => {
   await page.clock.install()
-  await page.goto(SHIFT_URL)
+  await openShift(page)
   const progress = page.getByRole('progressbar', { name: 'Avance del turno' })
   await expect(progress).toHaveAttribute('aria-valuenow', '0')
   await page.clock.runFor(gameMinuteMs * 10)
@@ -56,7 +57,7 @@ test('la barra del turno avanza con el reloj', async ({ page }) => {
 })
 
 test('la tecla ? muestra los atajos sin frenar el juego, y Esc los cierra', async ({ page }) => {
-  await page.goto(SHIFT_URL)
+  await openShift(page)
   await page.keyboard.press('Shift+?')
   const legend = page.getByRole('dialog', { name: 'Atajos de teclado' })
   await expect(legend).toBeVisible()
