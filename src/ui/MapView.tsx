@@ -18,6 +18,7 @@ import { addRouteLayers, AREA_SOURCE, CLOSURE_SOURCE, OUTSIDE_SOURCE, PREVIEW_SO
 import { usePointerStore } from '../store/pointerStore'
 import { closedStretchesAt, useShiftStore } from '../store/shiftStore'
 import { useTrip } from './useTrip'
+import { useLanguage } from './useLanguage'
 import { customerFor, customerLabel } from './customerText'
 import { MapMarkerContent } from './MapMarkerContent'
 import { RestaurantPopup } from './RestaurantPopup'
@@ -87,6 +88,8 @@ export function MapView({ map, orders, riders, selectedOrderId }: MapViewProps) 
   const pickRider = useShiftStore((state) => state.pickRider)
   const sendRiderTo = useShiftStore((state) => state.sendRiderTo)
   const neighborhood = useNeighborhood()
+  // The markers' names follow the language (they are set outside React).
+  const language = useLanguage()
   const streets = map.network.streets
   // The level's light: noon at lunch, dusk at dinner, night on Friday.
   const palette = LIGHTS[mapLightOf(useShiftStore((state) => state.levelId))]
@@ -184,7 +187,7 @@ export function MapView({ map, orders, riders, selectedOrderId }: MapViewProps) 
       const vehicle = marker.rider ? VEHICLE_TEXT[marker.rider.vehicle] : undefined
       return vehicle ? `${name} · ${t(vehicle)}` : name
     },
-    [map, neighborhood],
+    [map, neighborhood, language], // eslint-disable-line react-hooks/exhaustive-deps -- t() reads the language
   )
 
   const onAction = useCallback<MarkerAction>(

@@ -37,7 +37,8 @@ export default function App() {
     useScreenStore.getState().showShift()
   }, [])
 
-  if (screen === 'shift') return <ShiftScreen key={language} />
+  // The shift only redraws its texts: the map isn't built again (#151).
+  if (screen === 'shift') return <ShiftScreen />
   if (screen === 'briefing') return <BriefingScreen key={language} />
   if (screen === 'garage') return <GarageScreen key={language} />
   // The title only redraws its texts: the map and the shift behind it keep going (#149).

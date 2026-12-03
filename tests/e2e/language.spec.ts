@@ -38,3 +38,20 @@ test('con el navegador en español arranca en español, y EN lo pasa a inglés',
   await page.getByTestId('language-switch').getByRole('button', { name: 'English' }).click()
   await expect(page.getByTestId('neighborhood-status')).toContainText('Each shift opens with')
 })
+
+test('cambiar el idioma desde la pausa cambia los textos del turno sin recargar el mapa (#151)', async ({ page }) => {
+  await page.clock.install()
+  await page.goto(SHIFT_URL)
+  const map = page.getByTestId('map')
+  await expect(map.locator('.map-marker--rider')).not.toHaveCount(0)
+  // Una marca en el mapa de ahora: si se volviera a armar, desaparecería.
+  await map.evaluate((element) => element.setAttribute('data-probe', 'same-map'))
+
+  await page.keyboard.press('Escape')
+  const menu = page.getByRole('dialog')
+  await menu.getByTestId('language-switch').getByRole('button', { name: 'English' }).click()
+  await expect(page.getByRole('complementary', { name: /^Riders/ })).toContainText('Bicycle')
+  await expect(map).toHaveAttribute('data-probe', 'same-map')
+  // Los nombres de los marcadores también cambian.
+  await expect(map.getByRole('button', { name: /^Rider 1/ })).toBeVisible()
+})
