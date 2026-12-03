@@ -8,6 +8,7 @@ import { useScreenStore } from '../store/screenStore'
 import { CityMap, type CityArea } from './CityMap'
 import { RestartGame } from './RestartGame'
 import { LanguageSwitch } from './LanguageSwitch'
+import { useLanguage } from './useLanguage'
 import { formatRating } from './formatRating'
 import { levelHours, levelName, levelTagline, neighborhoodName, PANEL_INSET } from './levelText'
 import './levels.css'
@@ -16,6 +17,8 @@ const NEIGHBORHOODS = levelNeighborhoods()
 
 /** The start screen: Copenhagen with its neighborhoods, and the shifts of the one chosen. */
 export function LevelSelect() {
+  // Texts follow the language; the map stays as it is.
+  useLanguage()
   const best = useProgressStore((state) => state.best)
   const showBriefing = useScreenStore((state) => state.showBriefing)
   const lastLevelId = useScreenStore((state) => state.briefingLevelId)
