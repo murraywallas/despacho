@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '@playwright/test'
 import { openLevels } from './title.ts'
-import { prototype, SHIFT_URL } from './balance.ts'
+import { prototype } from './balance.ts'
+import { openShift } from './shift.ts'
 
 test.describe.configure({ timeout: 60_000 }) // Espera pedidos con el reloj real: con la máquina cargada, 30 s no alcanzan.
 
@@ -39,7 +40,7 @@ async function measure(page: Page) {
 }
 
 test('la pantalla de turno: el mapa de borde a borde, sin scroll y sin textos de menos de 12 px', async ({ page }) => {
-  await page.goto(SHIFT_URL)
+  await openShift(page)
   await page.getByRole('button', { name: '2x', exact: true }).click()
   const orders = page.getByRole('complementary', { name: /Pedidos/ }).getByTestId('order-card')
   await expect(orders).toHaveCount(1, { timeout: (prototype.orders.spawnIntervalSec * 1000) / 2 + 5000 })

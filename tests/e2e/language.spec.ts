@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 import { openLevels } from './title.ts'
-import { SHIFT_URL } from './balance.ts'
+import { openShift } from './shift.ts'
 
 test.describe('con el navegador en inglés', () => {
   test.use({ locale: 'en-US' })
@@ -21,7 +21,7 @@ test.describe('con el navegador en inglés', () => {
 
   test('el turno en inglés, y el menú de pausa también tiene el selector', async ({ page }) => {
     await page.clock.install()
-    await page.goto(SHIFT_URL)
+    await openShift(page)
     await expect(page.getByRole('complementary', { name: /^Orders/ })).toBeVisible()
     await expect(page.getByRole('complementary', { name: /^Riders/ })).toContainText('Bicycle')
     await page.keyboard.press('Escape')
@@ -55,7 +55,7 @@ test('cambiar el idioma en la selección de niveles no vuelve a armar el mapa', 
 
 test('cambiar el idioma desde la pausa cambia los textos del turno sin recargar el mapa (#151)', async ({ page }) => {
   await page.clock.install()
-  await page.goto(SHIFT_URL)
+  await openShift(page)
   const map = page.getByTestId('map')
   await expect(map.locator('.map-marker--rider')).not.toHaveCount(0)
   // Una marca en el mapa de ahora: si se volviera a armar, desaparecería.

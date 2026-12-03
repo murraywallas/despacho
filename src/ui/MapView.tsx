@@ -29,6 +29,7 @@ import { useWindArrow } from './WindArrow'
 import { useAttention } from './useAttention'
 import { neighborhoodName } from './levelText'
 import { useMapMarkers, type MarkerAction } from './useMapMarkers'
+import { useRiderPlacement } from './useRiderPlacement'
 import { useRevealPicked, useSpreadRestaurants } from './useMapLayout'
 
 interface MapViewProps {
@@ -204,6 +205,7 @@ export function MapView({ map, orders, riders, selectedOrderId }: MapViewProps) 
   )
   const windArrow = useWindArrow(instanceRef, ready)
   const elements = useMapMarkers(instanceRef, ready, markers, describe, onAction)
+  const placing = useRiderPlacement(instanceRef, ready, elements)
   // The picked order's restaurant and customers never stay hidden; during the guide, neither do the waiting ones.
   const pickedRestaurants = new Set(pickedIds.flatMap((id) => orders.find((order) => order.id === id)?.restaurantId ?? []))
   const revealKeys = [...[...pickedRestaurants].map((id) => `restaurant:${id}`), ...(pickedRestaurants.size > 0 ? pickedIds.map((id) => `customer:${id}`) : [])]
@@ -280,7 +282,7 @@ export function MapView({ map, orders, riders, selectedOrderId }: MapViewProps) 
   return (
     <div
       ref={containerRef}
-      className="map-view"
+      className={placing ? "map-view map-view--placing" : "map-view"}
       role="region"
       data-testid="map"
       aria-label={t('map.description', { neighborhood: neighborhoodName(neighborhood), restaurants: map.restaurants.length, riders: riders.length, customers })}

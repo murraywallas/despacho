@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '@playwright/test'
 import { openLevels } from './title.ts'
 import { fastestSpeed, prototype, shiftStartsAt } from './balance.ts'
+import { startShift } from './shift.ts'
 
 test.describe.configure({ timeout: 90_000 }) // Algunos juegan un turno entero con el reloj falso.
 
@@ -53,6 +54,7 @@ test('el resultado de un turno queda guardado al recargar la página', async ({ 
   await openLevels(page)
   await page.getByTestId('level-card').first().click()
   await page.getByRole('button', { name: 'Empezar turno' }).click()
+  await startShift(page)
   await runShiftToEnd(page)
 
   // Perdido (1 estrella): no abre la cena, pero queda como mejor resultado del almuerzo.
@@ -75,6 +77,7 @@ test('con 4 estrellas en el almuerzo se abre la cena, y los resultados ofrecen "
 
   await cards.nth(0).click()
   await page.getByRole('button', { name: 'Empezar turno' }).click()
+  await startShift(page)
   await runShiftToEnd(page)
 
   // Un turno peor no borra el mejor: la cena sigue abierta.
@@ -83,6 +86,7 @@ test('con 4 estrellas en el almuerzo se abre la cena, y los resultados ofrecen "
   await expect(briefing.getByRole('heading', { name: 'Cena' })).toBeVisible()
   await expect(briefing.getByTestId('briefing-fleet').getByRole('listitem')).toHaveCount(4)
   await briefing.getByRole('button', { name: 'Empezar turno' }).click()
+  await startShift(page)
   await expect(page.getByTestId('level-name')).toHaveText('Cena')
   await expect(page.getByLabel('4 de 4 repartidores libres')).toBeVisible()
 })
@@ -149,6 +153,7 @@ test('con Vesterbro abierto, la pantalla de inicio arranca ahí: Kødbyen en el 
   await expect(briefing.getByTestId('briefing-zone')).toContainText('3 de los 4 restaurantes están juntos en Kødbyen')
   await expect(briefing.getByTestId('briefing-fleet')).toContainText('Rollers')
   await briefing.getByRole('button', { name: 'Empezar turno' }).click()
+  await startShift(page)
   await expect(page.getByLabel('4 de 4 repartidores libres')).toBeVisible()
   await expect(page.getByLabel(/^Mapa de Vesterbro/)).toBeAttached()
   await expect(page.getByRole('button', { name: /^A · Grill Slagterhallen/ })).toBeAttached()
@@ -164,6 +169,7 @@ test('ganando el viernes de Vesterbro se abre Frederiksberg: clientes lejos y la
   await expect(briefing.getByTestId('briefing-far')).toContainText('a 1,1 km o más del restaurante')
   await expect(briefing.getByTestId('briefing-fleet')).toContainText('Moto')
   await briefing.getByRole('button', { name: 'Empezar turno' }).click()
+  await startShift(page)
   await expect(page.getByLabel('5 de 5 repartidores libres')).toBeVisible()
   await expect(page.getByLabel(/^Mapa de Frederiksberg/)).toBeAttached()
 })

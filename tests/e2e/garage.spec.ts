@@ -1,6 +1,7 @@
 ﻿import { expect, test, type Page } from '@playwright/test'
 import { openLevels } from './title.ts'
 import { startingKr, vehicleCostKr } from './balance.ts'
+import { startShift } from './shift.ts'
 
 test.describe.configure({ timeout: 60_000 }) // Varios turnos y pantallas por test: con la máquina cargada, 30 s no alcanzan.
 
@@ -27,6 +28,7 @@ test('la flota del nivel sale gratis; cambiar el skate por un monopatín eléctr
 
   await expect(briefing.getByTestId('briefing-fleet')).toContainText('Repartidor 2 · Monopatín')
   await briefing.getByRole('button', { name: 'Empezar turno' }).click()
+  await startShift(page)
   const map = page.getByTestId('map')
   await expect(map.getByRole('button', { name: 'Repartidor 2 · Monopatín' })).toBeVisible()
   await expect(map.getByRole('button', { name: 'Repartidor 3 · Monopatín' })).toBeVisible()

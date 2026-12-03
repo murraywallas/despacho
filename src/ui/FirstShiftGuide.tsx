@@ -29,6 +29,8 @@ export function FirstShiftGuide() {
   const orders = useShiftStore((state) => state.orderQueue.orders)
   const selectedOrderId = useShiftStore((state) => state.selectedOrderId)
   const finished = useShiftStore((state) => state.clock.finished)
+  // While the riders are being placed, the placing bar does the talking.
+  const placing = useShiftStore((state) => state.placing)
   const active = fromBriefing && !guideDone && levelId === levelIds[0] && !finished
   const dispatched = orders.filter((order) => order.status !== 'pending' && order.status !== 'cancelled').length
 
@@ -36,7 +38,7 @@ export function FirstShiftGuide() {
     if (active && dispatched >= DISPATCHES_TAUGHT) finishGuide()
   }, [active, dispatched, finishGuide])
 
-  if (!active || dispatched >= DISPATCHES_TAUGHT) return null
+  if (!active || placing || dispatched >= DISPATCHES_TAUGHT) return null
   const pending = orders.some((order) => order.status === 'pending')
   const step: Step = !pending ? 'wait' : selectedOrderId ? 'pickRider' : 'pickOrder'
 

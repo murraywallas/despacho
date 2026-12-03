@@ -294,6 +294,7 @@ describe('jugar otra vez', () => {
   test('reinicia reloj, pedidos, repartidores y estrellas', () => {
     const { restartShift } = useShiftStore.getState()
     restartShift()
+    useShiftStore.getState().startShift()
     const fresh = useShiftStore.getState()
 
     const { tick, selectOrder, pickRider, toggleSpeed } = fresh
@@ -307,6 +308,8 @@ describe('jugar otra vez', () => {
     expect(ended.orderQueue.orders.some((order) => order.status === 'delivered')).toBe(true)
 
     useShiftStore.getState().restartShift()
+
+    useShiftStore.getState().startShift()
     const again = useShiftStore.getState()
     expect(again.clock).toEqual(createClock(prototype.shift.durationSec))
     expect(again.orderQueue).toEqual(createOrderQueue(orderSettings))
@@ -318,16 +321,21 @@ describe('jugar otra vez', () => {
   test('mismo turno otra vez: los pedidos llegan igual que la primera vez', () => {
     const { restartShift } = useShiftStore.getState()
     restartShift()
+    useShiftStore.getState().startShift()
     useShiftStore.getState().tick(interval * 3)
     const first = useShiftStore.getState().orderQueue.orders
     restartShift()
+    useShiftStore.getState().startShift()
     useShiftStore.getState().tick(interval * 3)
     expect(useShiftStore.getState().orderQueue.orders).toEqual(first)
   })
 })
 
 describe('cierre de la cocina y del turno', () => {
-  beforeEach(() => useShiftStore.getState().restartShift())
+  beforeEach(() => {
+    useShiftStore.getState().restartShift()
+    useShiftStore.getState().startShift()
+  })
 
   test('no llegan pedidos nuevos cuando la cocina ya cerró', () => {
     const { tick } = useShiftStore.getState()
@@ -347,7 +355,10 @@ describe('cierre de la cocina y del turno', () => {
 })
 
 describe('varios pedidos por viaje', () => {
-  beforeEach(() => useShiftStore.getState().restartShift())
+  beforeEach(() => {
+    useShiftStore.getState().restartShift()
+    useShiftStore.getState().startShift()
+  })
 
   /** Lets orders come in until some restaurant has two waiting, and returns them. */
   function twoFromOneRestaurant() {

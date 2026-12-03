@@ -1,6 +1,6 @@
 import { readFileSync, statSync } from 'node:fs'
 import { expect, test } from '@playwright/test'
-import { SHIFT_URL } from './balance.ts'
+import { openShift } from './shift.ts'
 
 const MAX_BYTES = 1024 * 1024
 
@@ -15,6 +15,6 @@ test('cada barrio de scripts/streets/config.json tiene sus calles y pesan menos 
 })
 
 test('el mapa del turno muestra la atribución de OpenStreetMap', async ({ page }) => {
-  await page.goto(SHIFT_URL)
+  await openShift(page)
   await expect(page.getByText('OpenStreetMap contributors').first()).toBeVisible()
 })

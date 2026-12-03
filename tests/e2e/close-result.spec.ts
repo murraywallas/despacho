@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test'
-import { clockSpeeds, prototype, SHIFT_URL } from './balance.ts'
+import { clockSpeeds, prototype } from './balance.ts'
+import { openShift } from './shift.ts'
 
 test.describe.configure({ timeout: 240_000 }) // Simula el turno entero cuadro por cuadro.
 
@@ -13,7 +14,7 @@ test('con un promedio entre 3 y 4, el resultado dice "Casi" y qué nivel abrirí
   page,
 }) => {
   await page.clock.install()
-  await page.goto(SHIFT_URL)
+  await openShift(page)
   await page.getByRole('button', { name: `${FAST}x`, exact: true }).click()
   const orders = page.getByRole('complementary', { name: /Pedidos/ }).getByTestId('order-card')
   const riderPanel = page.getByRole('complementary', { name: /Repartidores/ })

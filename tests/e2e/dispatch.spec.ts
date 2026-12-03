@@ -1,11 +1,12 @@
 import { expect, test, type Page } from '@playwright/test'
-import { prototype, SHIFT_URL } from './balance.ts'
+import { prototype } from './balance.ts'
+import { openShift } from './shift.ts'
 
 test.describe.configure({ timeout: 60_000 }) // Espera pedidos con el reloj real: con la máquina cargada, 30 s no alcanzan.
 
 /** Speeds up the clock and waits until `count` orders are in the queue, then pauses. */
 async function waitForOrders(page: Page, count: number) {
-  await page.goto(SHIFT_URL)
+  await openShift(page)
   await page.getByRole('button', { name: '2x', exact: true }).click()
   const orders = page.getByRole('complementary', { name: /Pedidos/ }).getByTestId('order-card')
   // A 2x, un pedido llega cada medio intervalo de balance.json.

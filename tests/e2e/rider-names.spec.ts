@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
-import { prototype, SHIFT_URL } from './balance.ts'
+import { prototype } from './balance.ts'
+import { openShift } from './shift.ts'
 
 /** Each rider card's vehicle name, and whether it shows whole (nothing cut or hidden). */
 async function vehicleNames(page: Page) {
@@ -13,7 +14,7 @@ async function vehicleNames(page: Page) {
 
 test('el vehículo de cada repartidor se lee entero, también con un pedido elegido', async ({ page }) => {
   await page.clock.install()
-  await page.goto(SHIFT_URL)
+  await openShift(page)
   const names = await vehicleNames(page)
   expect(names.map((entry) => entry.name)).toEqual(['Bicicleta', 'Skate', 'Monopatín eléctrico'])
   for (const entry of names) expect(entry.whole, entry.name).toBe(true)

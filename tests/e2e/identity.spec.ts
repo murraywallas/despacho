@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '@playwright/test'
 import { openLevels } from './title.ts'
-import { prototype, SHIFT_URL } from './balance.ts'
+import { prototype } from './balance.ts'
+import { openShift, startShift } from './shift.ts'
 
 test.describe.configure({ timeout: 90_000 }) // Simula minutos de turno cuadro por cuadro.
 
@@ -9,6 +10,7 @@ async function startLunch(page: Page) {
   await openLevels(page)
   await page.getByTestId('level-card').first().click()
   await page.getByRole('button', { name: 'Empezar turno' }).click()
+  await startShift(page)
 }
 
 test('el primer turno guiado enseña dos despachos y no vuelve a aparecer', async ({ page }) => {
@@ -51,7 +53,7 @@ test('la guía se puede saltar', async ({ page }) => {
 
 test('un pedido urgente sugiere el repartidor que entrega primero, y un clic lo manda', async ({ page }) => {
   await page.clock.install()
-  await page.goto(SHIFT_URL)
+  await openShift(page)
   const { spawnIntervalSec, deadlineSec, urgentBelowSec } = prototype.orders
   await page.clock.runFor((spawnIntervalSec + deadlineSec - urgentBelowSec) * 1000 + 1000)
   await page.keyboard.press('Space')
@@ -67,6 +69,6 @@ test('un pedido urgente sugiere el repartidor que entrega primero, y un clic lo 
 })
 
 test('la barra de arriba muestra la luz del nivel', async ({ page }) => {
-  await page.goto(SHIFT_URL)
+  await openShift(page)
   await expect(page.getByTestId('conditions')).toHaveText('Mediodía')
 })

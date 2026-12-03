@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
-import { prototype, SHIFT_URL } from './balance.ts'
+import { prototype } from './balance.ts'
+import { openShift } from './shift.ts'
 
 type Box = { left: number; top: number; right: number; bottom: number }
 
@@ -33,7 +34,7 @@ const inside = (marker: Box, free: Box) =>
 const overlap = (a: Box, b: Box) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom
 
 test('al empezar, todos los marcadores quedan fuera de los paneles y las barras, y ningún restaurante tapa a otro', async ({ page }) => {
-  await page.goto(SHIFT_URL)
+  await openShift(page)
   await expect(page.getByTestId('restaurant-marker').first()).toBeVisible()
   const { free, markers } = await layout(page)
   expect(markers.length).toBeGreaterThan(0)
@@ -46,7 +47,7 @@ test('al empezar, todos los marcadores quedan fuera de los paneles y las barras,
 
 test('la cámara se mueve solo si lo elegido está tapado', async ({ page }) => {
   await page.clock.install()
-  await page.goto(SHIFT_URL)
+  await openShift(page)
   const orders = page.getByRole('complementary', { name: /Pedidos/ }).getByTestId('order-card')
   await page.clock.runFor(prototype.orders.spawnIntervalSec * 1000 + 500)
   await expect(orders).toHaveCount(1)
@@ -93,7 +94,7 @@ test('la cámara se mueve solo si lo elegido está tapado', async ({ page }) => 
 
 test('pasar el mouse por un pedido de la cola destaca su restaurante y su cliente', async ({ page }) => {
   await page.clock.install()
-  await page.goto(SHIFT_URL)
+  await openShift(page)
   const orders = page.getByRole('complementary', { name: /Pedidos/ }).getByTestId('order-card')
   await page.clock.runFor(prototype.orders.spawnIntervalSec * 1000 + 500)
   await expect(orders).toHaveCount(1)

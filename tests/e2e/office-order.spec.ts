@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test'
 import { openLevels } from './title.ts'
+import { startShift } from './shift.ts'
 
 test.describe.configure({ timeout: 120_000 }) // Simula minutos de turno cuadro por cuadro.
 
@@ -32,6 +33,7 @@ test('el Almuerzo de Vesterbro anuncia el pedido de oficina; con la bici de carg
   await garage.getByRole('button', { name: 'Listo, volver al briefing' }).click()
   await expect(briefing.getByTestId('briefing-fleet')).toContainText('Bici de carga')
   await briefing.getByRole('button', { name: 'Empezar turno' }).click()
+  await startShift(page)
 
   const riders = page.getByRole('complementary', { name: /Repartidores/ })
   await expect(riders.locator('[data-rider-number="1"]')).toContainText('Bici de carga')

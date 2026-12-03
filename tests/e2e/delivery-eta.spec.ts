@@ -1,12 +1,13 @@
 import { expect, test, type Page } from '@playwright/test'
-import { prototype, SHIFT_URL } from './balance.ts'
+import { prototype } from './balance.ts'
+import { openShift } from './shift.ts'
 
 test.describe.configure({ timeout: 90_000 }) // El segundo caso simula casi todo el plazo cuadro por cuadro.
 
 /** Plays until the first order has been waiting `waitSec`, pauses and picks it in the queue. */
 async function pickFirstOrder(page: Page, waitSec: number) {
   await page.clock.install()
-  await page.goto(SHIFT_URL)
+  await openShift(page)
   await page.clock.runFor((prototype.orders.spawnIntervalSec + waitSec) * 1000 + 500)
   await page.keyboard.press('Space')
   await page.getByTestId('order-card').first().getByRole('button').first().click()

@@ -1,11 +1,12 @@
 import { expect, test } from '@playwright/test'
-import { prototype, SHIFT_URL } from './balance.ts'
+import { prototype } from './balance.ts'
+import { openShift } from './shift.ts'
 
 test.describe.configure({ timeout: 120_000 }) // Simula minutos de turno cuadro por cuadro.
 
 test('con Shift se suma un pedido de un restaurante cercano: la barra nombra los dos y la bici los lleva', async ({ page }) => {
   await page.clock.install()
-  await page.goto(SHIFT_URL)
+  await openShift(page)
   const cards = page.getByRole('complementary', { name: /Pedidos/ }).getByTestId('order-card')
   const names = async () => cards.locator('.order-card__name').allTextContents()
   const bar = page.getByTestId('selection-bar')

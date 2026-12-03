@@ -1,11 +1,12 @@
 ﻿import { expect, test } from '@playwright/test'
-import { prototype, SHIFT_URL } from './balance.ts'
+import { prototype } from './balance.ts'
+import { openShift } from './shift.ts'
 
 test.describe.configure({ timeout: 90_000 }) // Simula minutos de turno cuadro por cuadro.
 
 test('apretar el número de un repartidor ocupado avisa cuándo queda libre, y no asigna nada', async ({ page }) => {
   await page.clock.install()
-  await page.goto(SHIFT_URL)
+  await openShift(page)
   const orderPanel = page.getByRole('complementary', { name: /Pedidos/ })
   const riderPanel = page.getByRole('complementary', { name: /Repartidores/ })
   const orders = orderPanel.getByTestId('order-card')
@@ -37,7 +38,7 @@ test('apretar el número de un repartidor ocupado avisa cuándo queda libre, y n
 
 test('con todos ocupados, el cartel del restaurante dice quién se libera primero', async ({ page }) => {
   await page.clock.install()
-  await page.goto(SHIFT_URL)
+  await openShift(page)
   const orderPanel = page.getByRole('complementary', { name: /Pedidos/ })
   const riderPanel = page.getByRole('complementary', { name: /Repartidores/ })
   const orders = orderPanel.getByTestId('order-card')

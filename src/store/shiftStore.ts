@@ -16,6 +16,11 @@ import type { ShiftEvent } from '../game/shiftEvents'
 import { markSeen, updateFreeSince, type FreeSince } from '../game/attention'
 import { balanceFor, createLevelShift } from '../game/levels'
 import { callCustomer } from '../game/tools'
+import { placeRider } from '../game/placement'
+import type { LonLat } from '../game/streetGraph'
+import { refusalFor, type Refusal } from './refusal'
+
+export type { Refusal } from './refusal'
 
 interface ShiftState {
   map: CityMap
@@ -90,6 +95,15 @@ interface ShiftState {
    * so (nothing else changes). seq tells two refusals in a row apart.
    */
   refusal: Refusal | null
+  /**
+   * Before the clock starts, the player places the riders on the map (where they start and their base). The clock
+   * stays stopped until startShift.
+   */
+  placing: boolean
+  /** While placing: moves a rider to the street crossing closest to a point of the map. */
+  placeRider: (riderId: string, point: LonLat) => void
+  /** Ends the placing and starts the clock. */
+  startShift: () => void
   /** Starts a level from the beginning, with its orders and clock, and the garage's fleet (or the suggested one). */
   startLevel: (levelId: string | null, fleet?: readonly string[], xp?: readonly number[]) => void
 }
@@ -98,19 +112,6 @@ const NORMAL_SPEED = 1
 // One shared empty list: a new [] every frame would make everything that watches the selection redo its work.
 const NO_ORDERS: readonly string[] = []
 const NOBODY_FREED: FreeSince = {}
-
-/** Why a rider couldn't take the orders picked. */
-export interface Refusal {
-  readonly riderId: string
-  readonly reason: 'busy' | 'full'
-  readonly seq: number
-}
-
-/** Why picking this rider for these orders did nothing, if it's one the player should hear about. */
-function refusalFor(state: Pick<ShiftState, 'refusal'>, rider: Rider, count: number): { refusal: Refusal } | undefined {
-  const reason = rider.status !== 'idle' ? 'busy' : count > capacityOf(rider.vehicle) ? 'full' : undefined
-  return reason ? { refusal: { riderId: rider.id, reason, seq: (state.refusal?.seq ?? 0) + 1 } } : undefined
-}
 
 const NOTHING_SELECTED = { selectedOrderId: null, addedOrderIds: NO_ORDERS, excludedOrderIds: NO_ORDERS, selectedRiderId: null, refusal: null }
 const NEW_PICK = { addedOrderIds: NO_ORDERS, excludedOrderIds: NO_ORDERS }
@@ -156,23 +157,25 @@ type ShiftData = Pick<
   | 'xp'
   | 'freeSince'
   | 'refusal'
+  | 'placing'
 >
 
 /** A fresh shift of a level: clock at the start, no orders, riders at their starting spots. */
-function newShift(levelId: string | null, fleet: readonly string[] | null = null, xp: readonly number[] = []): ShiftData {
+function newShift(levelId: string | null, fleet: readonly string[] | null = null, xp: readonly number[] = [], placing = true): ShiftData {
   const balance = balanceFor(levelId)
   levelSettings = shiftSettingsFrom(balance)
   const fresh = createLevelShift(levelId, fleet ?? undefined, xp)
   random = fresh.random
-  return { ...fresh.shift, ...NOTHING_SELECTED, callsLeft: balance.tools.callsPerShift, levelId, fleet, xp, freeSince: NOBODY_FREED }
+  return { ...fresh.shift, ...NOTHING_SELECTED, callsLeft: balance.tools.callsPerShift, levelId, fleet, xp, freeSince: NOBODY_FREED, placing }
 }
 
 export const useShiftStore = create<ShiftState>()((set, get) => ({
-  ...newShift(null),
+  ...newShift(null, null, [], false),
   restartShift: () => set((state) => newShift(state.levelId, state.fleet, state.xp)),
   startLevel: (levelId, fleet, xp) => set(newShift(levelId, fleet ?? null, xp ?? [])),
   tick: (dtSec) =>
     set((state) => {
+      if (state.placing) return state
       const next = advanceShift(state, dtSec, random, levelSettings)
       if (next === state) return state
       const statusOf = (id: string) => next.orderQueue.orders.find((order) => order.id === id)?.status
@@ -193,7 +196,10 @@ export const useShiftStore = create<ShiftState>()((set, get) => ({
         selectedRiderId: rider?.status === 'idle' ? state.selectedRiderId : null,
       }
     }),
-  togglePause: () => set((state) => ({ clock: togglePause(state.clock) })),
+  // While placing, the pause key starts the shift.
+  togglePause: () => set((state) => (state.placing ? { placing: false } : { clock: togglePause(state.clock) })),
+  placeRider: (riderId, point) => set((state) => (state.placing ? { riders: placeRider(state.map, state.riders, riderId, point) } : state)),
+  startShift: () => set({ placing: false }),
   toggleSpeed: () =>
     set((state) => {
       const speed = state.clock.speed === NORMAL_SPEED ? clockBalance.fastSpeed : NORMAL_SPEED

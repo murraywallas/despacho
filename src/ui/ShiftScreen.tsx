@@ -6,6 +6,7 @@ import { FirstShiftGuide } from './FirstShiftGuide'
 import { MapView } from './MapView'
 import { OrderPanel } from './OrderPanel'
 import { PauseMenu } from './PauseMenu'
+import { PlacementBar } from './PlacementBar'
 import { RadioFeed } from './RadioFeed'
 import { ResultsScreen } from './ResultsScreen'
 import { RiderPanel } from './RiderPanel'
@@ -83,6 +84,7 @@ export function ShiftScreen() {
           <SelectionBar />
           <RadioFeed />
           <FirstShiftGuide />
+          <PlacementBar />
           <MapView map={map} orders={orders} riders={riders} selectedOrderId={selectedOrderId} />
         </main>
         <RiderPanel />
