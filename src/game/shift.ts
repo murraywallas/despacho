@@ -96,6 +96,7 @@ export function shiftSettingsFrom(balance: PrototypeBalance): ShiftSettings {
       metersPerSec: Object.fromEntries(Object.keys(vehicles).map((vehicle) => [vehicle, metersPerSecOf(vehicle)])),
       batteryM: batteriesM(),
       rechargeSec: balance.riders.rechargeSec ?? 0,
+      capacity: Object.fromEntries(Object.keys(vehicles).map((vehicle) => [vehicle, capacityOf(vehicle)])),
     },
     cancelAfterSec: balance.orders.cancelAfterSec,
     closingSpeed: clockBalance.closingSpeed,

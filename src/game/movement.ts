@@ -21,6 +21,8 @@ export interface MovementSettings {
   readonly batteryM?: Readonly<Record<string, number>>
   /** Seconds of play a battery takes to recharge at the base. */
   readonly rechargeSec?: number
+  /** Orders each vehicle carries at once. With it, a rider at a restaurant also takes the ready orders waiting there. */
+  readonly capacity?: Readonly<Record<string, number>>
 }
 
 /** How fast a vehicle goes, in meters per second of play. */
@@ -136,11 +138,14 @@ interface RiderStep {
   readonly pickedUp: readonly { readonly orderId: string; readonly atSec: number }[]
   /** Orders delivered in this step, with the second each one reached its customer. */
   readonly delivered: readonly { readonly orderId: string; readonly atSec: number }[]
+  /** Waiting orders the rider found ready at a restaurant and took along (they are in pickedUp too). */
+  readonly joined: readonly string[]
 }
 
 /**
  * Moves one rider forward by dtSec seconds of play, starting at second startSec of the shift.
- * `orders` are the rider's orders, in delivery order.
+ * `orders` are the rider's orders, in delivery order. `waiting` are the pending orders nobody has taken: at a
+ * restaurant, the rider also takes the ones there that are ready, up to the vehicle's capacity (settings.capacity).
  */
 export function advanceRider(
   map: CityMap,
@@ -149,6 +154,7 @@ export function advanceRider(
   dtSec: number,
   startSec: number,
   settings: MovementSettings,
+  waiting: readonly Order[] = [],
 ): RiderStep {
   let current = rider
   let stops = [...orders]
@@ -161,6 +167,8 @@ export function advanceRider(
   // Meters ridden in this step: they come off the battery.
   let movedM = 0
   const delivered: { orderId: string; atSec: number }[] = []
+  const joined: string[] = []
+  const capacity = settings.capacity?.[rider.vehicle] ?? 0
   const network = networkFor(map, rider.vehicle)
   const metersPerSec = riderSpeed(settings.metersPerSec, rider)
   const parkSec = parkingSecOf(rider.vehicle)
@@ -192,6 +200,19 @@ export function advanceRider(
         onBoard.add(order.id)
         pickedUp.push({ orderId: order.id, atSec: now })
       }
+      // Orders that came in while the rider was on the way and are ready now go along too, as in real life.
+      const here = current.node
+      const extra = waiting
+        .filter((order) => order.readyAtSec <= now && !joined.includes(order.id) && map.restaurants.some((r) => r.id === order.restaurantId && r.node === here))
+        .sort((a, b) => a.deadlineAtSec - b.deadlineAtSec)
+        .slice(0, Math.max(0, capacity - stops.length))
+      for (const order of extra) {
+        onBoard.add(order.id)
+        joined.push(order.id)
+        pickedUp.push({ orderId: order.id, atSec: now })
+        stops.push(order)
+      }
+      if (extra.length > 0) current = { ...current, orderIds: stops.map((order) => order.id) }
       current = leave(current.node)
       continue
     }
@@ -259,7 +280,7 @@ export function advanceRider(
     }
   }
 
-  return { rider: drain(current, movedM), pickedUp, delivered }
+  return { rider: drain(current, movedM), pickedUp, delivered, joined }
 }
 
 /**
@@ -277,6 +298,9 @@ export function advanceFleet(
   if (dtSec <= 0 || riders.every((rider) => !rider.trip && rider.status !== 'charging')) return { riders, orders }
 
   const orderUpdates = new Map<string, Partial<Order>>()
+  // Pending orders nobody has: a rider at their restaurant can take them (each one only once per step).
+  const claimed = new Set<string>()
+  const pending = settings.capacity ? orders.filter((order) => order.status === 'pending') : []
   const nextRiders = riders.map((rider) => {
     if (rider.status === 'toBase' || rider.status === 'charging') {
       const speed = riderSpeed(settings.metersPerSec, rider)
@@ -284,8 +308,13 @@ export function advanceFleet(
     }
     if (!rider.trip) return rider
     const tripOrders = ordersOf(rider, orders)
-    const step = advanceRider(map, rider, tripOrders, dtSec, startSec, settings)
+    const waiting = pending.filter((order) => !claimed.has(order.id))
+    const step = advanceRider(map, rider, tripOrders, dtSec, startSec, settings, waiting)
     for (const { orderId, atSec } of step.pickedUp) orderUpdates.set(orderId, { status: 'pickedUp', pickedUpAtSec: atSec })
+    for (const orderId of step.joined) {
+      claimed.add(orderId)
+      orderUpdates.set(orderId, { ...orderUpdates.get(orderId), riderId: rider.id })
+    }
     for (const { orderId, atSec } of step.delivered) {
       orderUpdates.set(orderId, { ...orderUpdates.get(orderId), status: 'delivered', deliveredAtSec: atSec })
     }
