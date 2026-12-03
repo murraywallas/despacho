@@ -438,7 +438,7 @@
       "peakToSec": 215,
       "peakIntervalSec": 9,
       "deadlineSec": 132,
-      "seed": 2028,
+      "seed": 2031,
       "light": "dusk",
       "events": [
         "dinner_marathon"
@@ -462,7 +462,7 @@
       "peakToSec": 235,
       "peakIntervalSec": 6,
       "deadlineSec": 114,
-      "seed": 202,
+      "seed": 204,
       "light": "night"
     },
     "vesterbro_lunch": {
@@ -508,7 +508,7 @@
       "peakFromSec": 105,
       "peakToSec": 215,
       "peakIntervalSec": 6,
-      "deadlineSec": 126,
+      "deadlineSec": 120,
       "seed": 404,
       "light": "dusk",
       "zone": "kodbyen",
