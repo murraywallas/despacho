@@ -32,7 +32,7 @@ test('el Almuerzo de Vesterbro anuncia el pedido de oficina; con la bici de carg
   await garage.getByLabel('Vehículo de Repartidor 1').selectOption('cargo_bike')
   await garage.getByRole('button', { name: 'Listo, volver al briefing' }).click()
   await expect(briefing.getByTestId('briefing-fleet')).toContainText('Bici de carga')
-  await briefing.getByRole('button', { name: 'Empezar turno' }).click()
+  await briefing.getByRole('button', { name: 'Ir al mapa' }).click()
   await startShift(page)
 
   const riders = page.getByRole('complementary', { name: /Repartidores/ })

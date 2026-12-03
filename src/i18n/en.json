@@ -149,7 +149,7 @@
   "briefing.peakValue": "{from} to {to}",
   "briefing.noPeak": "No rush hour",
   "briefing.goal": "You win with {win} stars or more.",
-  "briefing.start": "Start shift",
+  "briefing.start": "Go to the map",
   "briefing.back": "Back to the shifts",
   "results.nextLevel": "Next level",
   "results.levels": "Shifts",

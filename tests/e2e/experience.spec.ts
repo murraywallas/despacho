@@ -51,7 +51,7 @@ test('el garage muestra el nivel de cada repartidor, un curso lo sube y en el tu
   await expect(garage.getByTestId('rider-level').nth(1)).toContainText('Nivel 1')
   await garage.getByRole('button', { name: 'Listo, volver al briefing' }).click()
 
-  await page.getByRole('button', { name: 'Empezar turno' }).click()
+  await page.getByRole('button', { name: 'Ir al mapa' }).click()
 
   await startShift(page)
   const riders = page.getByRole('complementary', { name: /Repartidores/ })

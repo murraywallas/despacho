@@ -23,7 +23,7 @@ test('el almuerzo de Frederiksberg avisa el viento del oeste, y en el turno una 
   const wind = briefing.getByTestId('briefing-event').filter({ hasText: 'Viento' })
   await expect(wind).toContainText('Viento de 12:07 a 12:43')
   await expect(wind).toContainText('Sopla del oeste')
-  await briefing.getByRole('button', { name: 'Empezar turno' }).click()
+  await briefing.getByRole('button', { name: 'Ir al mapa' }).click()
   await startShift(page)
 
   await expect(page.getByTestId('shift-time')).toBeVisible()

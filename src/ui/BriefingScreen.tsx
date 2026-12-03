@@ -1,4 +1,4 @@
-import { ArrowLeft, Play, Wrench } from 'lucide-react'
+import { ArrowLeft, Map as MapIcon, Wrench } from 'lucide-react'
 import { levels, shift as shiftBalance, vehicles } from '../game/balance'
 import { balanceFor, briefingOf, createLevelShift, neighborhoodOf } from '../game/levels'
 import { positionOf } from '../game/cityMap'
@@ -204,7 +204,7 @@ function Briefing({ levelId }: { levelId: string }) {
             {t('briefing.garage')}
           </button>
           <button type="button" className="briefing__start" onClick={start} disabled={!garage.canStart} autoFocus>
-            <Play size={16} aria-hidden />
+            <MapIcon size={16} aria-hidden />
             {t('briefing.start')}
           </button>
         </div>
