@@ -12,7 +12,7 @@ test('los resultados muestran el dinero del turno y el total queda guardado al r
   await page.clock.install()
   await openLevels(page)
   await page.getByTestId('level-card').first().click()
-  await page.getByRole('button', { name: 'Empezar turno' }).click()
+  await page.getByRole('button', { name: 'Ir al mapa' }).click()
   await startShift(page)
   await page.getByRole('button', { name: `${fastestSpeed}x`, exact: true }).click()
   await page.clock.runFor((prototype.shift.durationSec * 1000) / fastestSpeed + 2000)

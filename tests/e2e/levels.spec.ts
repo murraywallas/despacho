@@ -41,8 +41,8 @@ test('la pantalla de inicio muestra los 3 turnos; el briefing cuenta la flota y 
   await expect(briefing.getByTestId('briefing-fleet').getByRole('listitem')).toHaveCount(3)
   await expect(briefing.getByTestId('briefing-orders')).toHaveText(/^Unos \d+$/)
 
-  // "Empezar turno" tiene el foco: Enter arranca.
-  await expect(briefing.getByRole('button', { name: 'Empezar turno' })).toBeFocused()
+  // "Ir al mapa" tiene el foco: Enter lleva al mapa.
+  await expect(briefing.getByRole('button', { name: 'Ir al mapa' })).toBeFocused()
   await page.keyboard.press('Enter')
   await expect(page.getByTestId('level-name')).toHaveText('Almuerzo')
   await expect(page.getByTestId('shift-time')).toHaveText(shiftStartsAt)
@@ -53,7 +53,7 @@ test('el resultado de un turno queda guardado al recargar la página', async ({ 
   await page.clock.install()
   await openLevels(page)
   await page.getByTestId('level-card').first().click()
-  await page.getByRole('button', { name: 'Empezar turno' }).click()
+  await page.getByRole('button', { name: 'Ir al mapa' }).click()
   await startShift(page)
   await runShiftToEnd(page)
 
@@ -76,7 +76,7 @@ test('con 4 estrellas en el almuerzo se abre la cena, y los resultados ofrecen "
   await expect(cards.nth(2)).toBeDisabled()
 
   await cards.nth(0).click()
-  await page.getByRole('button', { name: 'Empezar turno' }).click()
+  await page.getByRole('button', { name: 'Ir al mapa' }).click()
   await startShift(page)
   await runShiftToEnd(page)
 
@@ -85,7 +85,7 @@ test('con 4 estrellas en el almuerzo se abre la cena, y los resultados ofrecen "
   const briefing = page.getByTestId('briefing')
   await expect(briefing.getByRole('heading', { name: 'Cena' })).toBeVisible()
   await expect(briefing.getByTestId('briefing-fleet').getByRole('listitem')).toHaveCount(4)
-  await briefing.getByRole('button', { name: 'Empezar turno' }).click()
+  await briefing.getByRole('button', { name: 'Ir al mapa' }).click()
   await startShift(page)
   await expect(page.getByTestId('level-name')).toHaveText('Cena')
   await expect(page.getByLabel('4 de 4 repartidores libres')).toBeVisible()
@@ -152,7 +152,7 @@ test('con Vesterbro abierto, la pantalla de inicio arranca ahí: Kødbyen en el 
   await expect(briefing).toContainText('Vesterbro')
   await expect(briefing.getByTestId('briefing-zone')).toContainText('3 de los 4 restaurantes están juntos en Kødbyen')
   await expect(briefing.getByTestId('briefing-fleet')).toContainText('Rollers')
-  await briefing.getByRole('button', { name: 'Empezar turno' }).click()
+  await briefing.getByRole('button', { name: 'Ir al mapa' }).click()
   await startShift(page)
   await expect(page.getByLabel('4 de 4 repartidores libres')).toBeVisible()
   await expect(page.getByLabel(/^Mapa de Vesterbro/)).toBeAttached()
@@ -168,7 +168,7 @@ test('ganando el viernes de Vesterbro se abre Frederiksberg: clientes lejos y la
   const briefing = page.getByTestId('briefing')
   await expect(briefing.getByTestId('briefing-far')).toContainText('a 1,1 km o más del restaurante')
   await expect(briefing.getByTestId('briefing-fleet')).toContainText('Moto')
-  await briefing.getByRole('button', { name: 'Empezar turno' }).click()
+  await briefing.getByRole('button', { name: 'Ir al mapa' }).click()
   await startShift(page)
   await expect(page.getByLabel('5 de 5 repartidores libres')).toBeVisible()
   await expect(page.getByLabel(/^Mapa de Frederiksberg/)).toBeAttached()

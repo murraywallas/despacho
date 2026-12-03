@@ -27,7 +27,7 @@ test('la flota del nivel sale gratis; cambiar el skate por un monopatín eléctr
   await garage.getByRole('button', { name: 'Listo, volver al briefing' }).click()
 
   await expect(briefing.getByTestId('briefing-fleet')).toContainText('Repartidor 2 · Monopatín')
-  await briefing.getByRole('button', { name: 'Empezar turno' }).click()
+  await briefing.getByRole('button', { name: 'Ir al mapa' }).click()
   await startShift(page)
   const map = page.getByTestId('map')
   await expect(map.getByRole('button', { name: 'Repartidor 2 · Monopatín' })).toBeVisible()
@@ -57,7 +57,7 @@ const PLENTY_KR = 5000
 test('sin plata, la flota del nivel sale igual; lo que se agrega sin poder pagarlo no deja empezar', async ({ page }) => {
   const briefing = await dinnerWith(page, 0)
   await expect(briefing.getByTestId('briefing-warning')).toHaveCount(0)
-  await expect(briefing.getByRole('button', { name: 'Empezar turno' })).toBeEnabled()
+  await expect(briefing.getByRole('button', { name: 'Ir al mapa' })).toBeEnabled()
   await expect(briefing.getByTestId('briefing-fleet').getByRole('listitem')).toHaveCount(4)
 
   await briefing.getByRole('button', { name: 'Garage' }).click()

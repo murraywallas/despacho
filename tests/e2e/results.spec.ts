@@ -42,7 +42,7 @@ test('al terminar el turno aparecen los resultados y "Jugar otra vez" vuelve al 
   // Pasa por el briefing, con el garage a mano para cambiar la flota.
   const briefing = page.getByTestId('briefing')
   await expect(briefing.getByRole('button', { name: 'Garage' })).toBeVisible()
-  await briefing.getByRole('button', { name: 'Empezar turno' }).click()
+  await briefing.getByRole('button', { name: 'Ir al mapa' }).click()
   await startShift(page)
 
   await expect(page.getByRole('dialog')).toHaveCount(0)

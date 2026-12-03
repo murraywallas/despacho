@@ -40,7 +40,7 @@ test('la cena de Vesterbro avisa la lluvia en el briefing, y en el turno aparece
   await garage.getByRole('button', { name: 'Usar la flota sugerida' }).click()
   await expect(garage.getByTestId('garage-weather')).toContainText('la flota sugerida sale en bicicleta')
   await garage.getByRole('button', { name: 'Listo, volver al briefing' }).click()
-  await briefing.getByRole('button', { name: 'Empezar turno' }).click()
+  await briefing.getByRole('button', { name: 'Ir al mapa' }).click()
   await startShift(page)
 
   // Todavía no llueve.

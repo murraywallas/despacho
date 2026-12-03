@@ -149,7 +149,7 @@
   "briefing.peakValue": "De {from} a {to}",
   "briefing.noPeak": "Sin hora pico",
   "briefing.goal": "Ganás con {win} estrellas o más.",
-  "briefing.start": "Empezar turno",
+  "briefing.start": "Ir al mapa",
   "briefing.back": "Volver a los turnos",
   "results.nextLevel": "Siguiente nivel",
   "results.levels": "Turnos",

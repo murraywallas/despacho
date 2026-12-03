@@ -20,7 +20,7 @@ test('la cena de Nørrebro avisa el maratón por Nørrebrogade, y en el turno ap
   const briefing = page.getByTestId('briefing')
   await expect(briefing.getByTestId('briefing-event')).toContainText('Maratón de 19:14 a 19:36')
   await expect(briefing.getByTestId('briefing-event')).toContainText('Nørrebrogade queda cortada')
-  await briefing.getByRole('button', { name: 'Empezar turno' }).click()
+  await briefing.getByRole('button', { name: 'Ir al mapa' }).click()
   await startShift(page)
 
   await expect(page.getByTestId('shift-time')).toBeVisible()

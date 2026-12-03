@@ -9,7 +9,7 @@ test.describe.configure({ timeout: 90_000 }) // Simula minutos de turno cuadro p
 async function startLunch(page: Page) {
   await openLevels(page)
   await page.getByTestId('level-card').first().click()
-  await page.getByRole('button', { name: 'Empezar turno' }).click()
+  await page.getByRole('button', { name: 'Ir al mapa' }).click()
   await startShift(page)
 }
 
