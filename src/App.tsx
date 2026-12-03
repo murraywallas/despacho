@@ -43,5 +43,6 @@ export default function App() {
   if (screen === 'garage') return <GarageScreen key={language} />
   // The title only redraws its texts: the map and the shift behind it keep going (#149).
   if (screen === 'title') return <TitleScreen />
-  return <LevelSelect key={language} />
+  // The level select only redraws its texts: the city map isn't built again.
+  return <LevelSelect />
 }

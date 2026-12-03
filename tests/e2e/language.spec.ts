@@ -39,6 +39,20 @@ test('con el navegador en español arranca en español, y EN lo pasa a inglés',
   await expect(page.getByTestId('neighborhood-status')).toContainText('Each shift opens with')
 })
 
+test('cambiar el idioma en la selección de niveles no vuelve a armar el mapa', async ({ page }) => {
+  await openLevels(page)
+  const map = page.locator('.city-map')
+  await expect(page.getByTestId('neighborhood-status')).toContainText('Cada turno se abre con')
+  // Una marca en el mapa de ahora: si se volviera a armar, desaparecería.
+  await map.evaluate((element) => element.setAttribute('data-probe', 'same-map'))
+  const chosen = await page.locator('#levels-title').textContent()
+
+  await page.getByTestId('language-switch').getByRole('button', { name: 'English' }).click()
+  await expect(page.getByTestId('neighborhood-status')).toContainText('Each shift opens with')
+  await expect(map).toHaveAttribute('data-probe', 'same-map')
+  await expect(page.locator('#levels-title')).toHaveText(chosen ?? '')
+})
+
 test('cambiar el idioma desde la pausa cambia los textos del turno sin recargar el mapa (#151)', async ({ page }) => {
   await page.clock.install()
   await page.goto(SHIFT_URL)
