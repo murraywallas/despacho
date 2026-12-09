@@ -215,6 +215,8 @@ export const experience: ExperienceRules = data.riders
 
 /** A neighborhood of the Barrios tab (only what the game uses). */
 export interface NeighborhoodBalance {
+  /** Place in the order neighborhoods open (1 = the first). */
+  readonly order: number
   /** Vehicles the garage offers there (ids of the Vehículos tab). */
   readonly vehicles: readonly string[]
 }
