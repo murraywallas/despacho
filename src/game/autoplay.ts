@@ -150,14 +150,17 @@ export function applyPick(shift: ShiftSnapshot, pick: BotPick | BotRecharge, set
   return result ? { ...shift, ...result } : undefined
 }
 
-/** Plays a whole shift at normal speed with the given bot, on a neighborhood's streets, and returns how it ended. */
+/**
+ * Plays a whole shift at normal speed with the given bot, on a neighborhood's streets (or several neighbors joined),
+ * and returns how it ended.
+ */
 export function autoplay(
   balance: PrototypeBalance,
   settings: ShiftSettings,
   seed: number,
   bot: Bot,
   options: AutoplayOptions,
-  neighborhood: string = DEFAULT_NEIGHBORHOOD,
+  neighborhood: string | readonly string[] = DEFAULT_NEIGHBORHOOD,
 ): ShiftSnapshot {
   const created = createAreaShift(balance, seed, neighborhood, options.xp)
   let shift = created.shift

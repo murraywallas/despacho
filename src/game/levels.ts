@@ -5,7 +5,7 @@
 import { experience, fleetOf, levelBalance, levelIds, levels, prototype, type PrototypeBalance } from './balance'
 import { levelOf, speedBonusOf, type ExperienceRules } from './experience'
 import type { RestaurantCluster } from './cityMap'
-import { bikeNetworkOf, DEFAULT_NEIGHBORHOOD, networkOf, ZONES } from './neighborhoods'
+import { bikeNetworkOfArea, DEFAULT_NEIGHBORHOOD, networkOfArea, ZONES } from './neighborhoods'
 import { spawnIntervalAt, type OrderSettings } from './orders'
 import { createShift } from './shift'
 
@@ -140,14 +140,14 @@ export function clusterOf(balance: PrototypeBalance): RestaurantCluster | undefi
   return { center, radiusM: zoneRadiusM, count: zoneRestaurants }
 }
 
-/** A fresh shift with these rules and seed, on the streets of a neighborhood. */
+/** A fresh shift with these rules and seed, on the streets of a neighborhood (or of several neighbors joined). */
 export function createAreaShift(
   balance: PrototypeBalance,
   seed: number,
-  area: string,
+  area: string | readonly string[],
   xp: readonly number[] = [],
 ): ReturnType<typeof createShift> {
-  return createShift(balance, seed, bikeNetworkOf(area), (vehicle) => networkOf(area, vehicle), clusterOf(balance), skillsFrom(xp))
+  return createShift(balance, seed, bikeNetworkOfArea(area), (vehicle) => networkOfArea(area, vehicle), clusterOf(balance), skillsFrom(xp))
 }
 
 /** Each rider's level and speed bonus, from the experience of each place (rider 1 is place 0). */
