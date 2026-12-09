@@ -150,3 +150,37 @@ describe('buildBalance', () => {
     )
   })
 })
+
+describe('pestañas con su propio grupo (Libre → freePlay)', () => {
+  const freeCsv = [
+    'Grupo,Regla,Clave,Valor,Unidad',
+    ',,key,value,unit',
+    'Inicio,Plata,freePlay.startingKr,700,kr',
+    'Pedidos,Cambio por día,freePlay.spawnIntervalStepPct,−6%,por día',
+  ].join('\n')
+  const libre = (csv = freeCsv) => [{ name: 'Libre', prefix: 'freePlay', rows: parseCsv(csv) }]
+
+  test('sus reglas quedan en su grupo, al lado de las de Reglas', () => {
+    const balance = buildBalance(rules(), tables(), libre())
+    expect(balance.freePlay).toEqual({ startingKr: 700, spawnIntervalStepPct: -0.06 })
+    expect(balance.prototype).toBeDefined()
+  })
+
+  test('avisa qué fila tiene una clave de otro grupo', () => {
+    const csv = `${freeCsv}\nX,X,economy.startingKr,5,kr`
+    expect(problemsOf(() => buildBalance(rules(), tables(), libre(csv)))).toEqual([
+      'Libre, fila 5: la clave "economy.startingKr" tiene que empezar con "freePlay.".',
+    ])
+  })
+
+  test('avisa si la pestaña está vacía o si Reglas ya usa el mismo grupo', () => {
+    const empty = 'Grupo,Regla,Clave,Valor\n,,key,value'
+    expect(problemsOf(() => buildBalance(rules(), tables(), libre(empty)))).toEqual([
+      'Libre: no tiene ninguna regla con clave "freePlay.…".',
+    ])
+    const clash = `${rulesCsv}\nX,X,freePlay.maxRiders,3,`
+    expect(problemsOf(() => buildBalance(rules(clash), tables(), libre()))).toEqual([
+      'Libre: las claves "freePlay.…" chocan con otras de Reglas o con otra pestaña.',
+    ])
+  })
+})

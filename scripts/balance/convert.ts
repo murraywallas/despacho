@@ -18,6 +18,11 @@ export interface RulesTab {
   rows: string[][]
 }
 
+/** A tab laid out like Reglas whose keys all start with its prefix (Libre: freePlay.…). */
+export interface PrefixedRulesTab extends RulesTab {
+  prefix: string
+}
+
 export interface TableTab {
   /** Key of the table in balance.json, e.g. "vehicles". */
   key: string
@@ -165,7 +170,7 @@ function setPath(target: JsonObject, path: string, value: Scalar, where: string,
   node[leaf] = value
 }
 
-export function parseRules(tab: RulesTab, problems: string[]): JsonObject {
+export function parseRules(tab: RulesTab, problems: string[], prefix?: string): JsonObject {
   const keys = readKeys(tab.name, tab.rows, problems)
   const keyColumn = keys.get('key')
   const valueColumn = keys.get('value')
@@ -181,6 +186,10 @@ export function parseRules(tab: RulesTab, problems: string[]): JsonObject {
     const key = (row[keyColumn] ?? '').trim()
     if (key === '') {
       problems.push(`${where}: falta la clave.`)
+      return
+    }
+    if (prefix !== undefined && !key.startsWith(`${prefix}.`)) {
+      problems.push(`${where}: la clave "${key}" tiene que empezar con "${prefix}.".`)
       return
     }
     const value = convertValue(row[valueColumn] ?? '')
@@ -208,10 +217,24 @@ function checkReferences(tab: TableTab, tables: JsonObject, problems: string[]):
   }
 }
 
-/** Builds the whole balance.json. Throws BalanceError with every problem found. */
-export function buildBalance(rules: RulesTab, tables: TableTab[]): JsonObject {
+/**
+ * Builds the whole balance.json. Throws BalanceError with every problem found. prefixed: tabs laid out like Reglas
+ * that each fill one group of their own (Libre → freePlay).
+ */
+export function buildBalance(rules: RulesTab, tables: TableTab[], prefixed: PrefixedRulesTab[] = []): JsonObject {
   const problems: string[] = []
   const balance = parseRules(rules, problems)
+
+  for (const tab of prefixed) {
+    const group = parseRules(tab, problems, tab.prefix)[tab.prefix]
+    if (!isObject(group)) {
+      problems.push(`${tab.name}: no tiene ninguna regla con clave "${tab.prefix}.…".`)
+    } else if (tab.prefix in balance || tables.some((table) => table.key === tab.prefix)) {
+      problems.push(`${tab.name}: las claves "${tab.prefix}.…" chocan con otras de ${rules.name} o con otra pestaña.`)
+    } else {
+      balance[tab.prefix] = group
+    }
+  }
 
   const parsed: JsonObject = {}
   for (const tab of tables) parsed[tab.key] = parseTable(tab, problems)

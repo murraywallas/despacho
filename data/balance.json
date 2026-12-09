@@ -100,6 +100,30 @@
     "hireRiderKr": 325,
     "maxExtraRiders": 1
   },
+  "freePlay": {
+    "startNeighborhood": "norrebro",
+    "startingKr": 700,
+    "startingFleet": "bike, bike, skateboard",
+    "startRestaurants": 3,
+    "dayDurationSec": 420,
+    "dayStartHour": 18,
+    "lastOrderBeforeEndSec": 105,
+    "startSpawnIntervalSec": 24,
+    "spawnIntervalStepPct": -0.06,
+    "minSpawnIntervalSec": 8,
+    "deadlineSec": 180,
+    "restaurantsPerDay": 1,
+    "maxRestaurantsPerNeighborhood": 6,
+    "newNeighborhoodRestaurants": 2,
+    "neighborhoodBaseKr": 1500,
+    "neighborhoodStepKr": 750,
+    "maxRiders": 10,
+    "eventsFromDay": 3,
+    "daysPerExtraEvent": 3,
+    "maxEventsPerDay": 3,
+    "badDayBelow": 3,
+    "badDaysToClose": 3
+  },
   "vehicles": {
     "bike": {
       "speedKmh": 18,
