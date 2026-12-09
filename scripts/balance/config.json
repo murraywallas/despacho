@@ -5,6 +5,13 @@
     "name": "Reglas",
     "gid": 1
   },
+  "prefixedRules": [
+    {
+      "name": "Libre",
+      "gid": 7,
+      "prefix": "freePlay"
+    }
+  ],
   "tables": [
     {
       "key": "vehicles",

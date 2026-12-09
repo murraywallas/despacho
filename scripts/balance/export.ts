@@ -3,7 +3,7 @@
  * The spreadsheet is shared as "anyone with the link can view", so no API key is needed.
  */
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
-import { BalanceError, buildBalance, type TableTab } from './convert.ts'
+import { BalanceError, buildBalance, type PrefixedRulesTab, type TableTab } from './convert.ts'
 import { parseCsv } from './csv.ts'
 
 interface TabConfig {
@@ -17,10 +17,16 @@ interface TableConfig extends TabConfig {
   references?: Record<string, string>
 }
 
+interface PrefixedConfig extends TabConfig {
+  prefix: string
+}
+
 interface ExportConfig {
   spreadsheetId: string
   output: string
   rules: TabConfig
+  /** Tabs laid out like Reglas that fill one group each (Libre → freePlay). */
+  prefixedRules?: PrefixedConfig[]
   tables: TableConfig[]
 }
 
@@ -52,10 +58,18 @@ async function downloadTab(spreadsheetId: string, tab: TabConfig): Promise<strin
 async function main(): Promise<void> {
   const config = JSON.parse(await readFile(configUrl, 'utf8')) as ExportConfig
 
-  const [rulesRows, ...tableRows] = await Promise.all([
+  const prefixedConfig = config.prefixedRules ?? []
+  const [rulesRows, ...otherRows] = await Promise.all([
     downloadTab(config.spreadsheetId, config.rules),
     ...config.tables.map((tab) => downloadTab(config.spreadsheetId, tab)),
+    ...prefixedConfig.map((tab) => downloadTab(config.spreadsheetId, tab)),
   ])
+  const tableRows = otherRows.slice(0, config.tables.length)
+  const prefixed: PrefixedRulesTab[] = prefixedConfig.map((tab, index) => ({
+    name: tab.name,
+    prefix: tab.prefix,
+    rows: otherRows[config.tables.length + index],
+  }))
 
   const tables: TableTab[] = config.tables.map((tab, index) => ({
     key: tab.key,
@@ -64,7 +78,7 @@ async function main(): Promise<void> {
     listColumns: tab.listColumns,
     references: tab.references,
   }))
-  const balance = buildBalance({ name: config.rules.name, rows: rulesRows }, tables)
+  const balance = buildBalance({ name: config.rules.name, rows: rulesRows }, tables, prefixed)
 
   const outputUrl = new URL(`../../${config.output}`, import.meta.url)
   const content = `${JSON.stringify(balance, null, 2)}\n`
