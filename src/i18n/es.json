@@ -364,5 +364,15 @@
   "free.garage.hire": "Contratar un repartidor · {cost}",
   "free.garage.start": "Salir al día {day}",
   "free.garage.closed": "La central cerró: esta partida terminó.",
-  "free.results.toGarage": "Ir al garage (día {day})"
+  "free.results.toGarage": "Ir al garage (día {day})",
+  "free.record": "Récord · días aguantados: {days}",
+  "free.over.title": "La central cerró",
+  "free.over.intro": "Fueron {bad} días malos seguidos, con menos de {below} estrellas: la central no aguantó más.",
+  "free.over.days": "Días aguantados",
+  "free.over.delivered": "Pedidos entregados",
+  "free.over.neighborhoods": "Barrios abiertos",
+  "free.over.newRecord": "¡Tu mejor partida! Récord · días aguantados: {days}",
+  "free.results.badDay": "Día malo: el promedio quedó por debajo de {below} ★. Días malos que la central aguanta todavía: {left}.",
+  "free.results.closed": "{bad} días malos seguidos, con menos de {below} ★: la central cerró.",
+  "free.results.toOver": "Ver el cierre"
 }

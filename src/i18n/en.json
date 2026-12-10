@@ -364,5 +364,15 @@
   "free.garage.hire": "Hire a rider · {cost}",
   "free.garage.start": "Go out on day {day}",
   "free.garage.closed": "The dispatch center closed: this run is over.",
-  "free.results.toGarage": "To the garage (day {day})"
+  "free.results.toGarage": "To the garage (day {day})",
+  "free.record": "Record · days lasted: {days}",
+  "free.over.title": "The dispatch center closed",
+  "free.over.intro": "{bad} bad days in a row, under {below} stars: the dispatch center couldn't take any more.",
+  "free.over.days": "Days lasted",
+  "free.over.delivered": "Orders delivered",
+  "free.over.neighborhoods": "Neighborhoods open",
+  "free.over.newRecord": "Your best run! Record · days lasted: {days}",
+  "free.results.badDay": "Bad day: the average stayed under {below} ★. Bad days the dispatch center can still take: {left}.",
+  "free.results.closed": "{bad} bad days in a row, under {below} ★: the dispatch center closed.",
+  "free.results.toOver": "See the closing"
 }

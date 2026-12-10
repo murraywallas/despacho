@@ -2,9 +2,9 @@ import { create } from 'zustand'
 
 /**
  * title: the first screen. levels: the neighborhood's levels. briefing: what's coming, before a shift. garage: the
- * fleet. freeGarage: free play between two days. shift: playing.
+ * fleet. freeGarage: free play between two days. freeOver: the dispatch center closed. shift: playing.
  */
-export type Screen = 'title' | 'levels' | 'briefing' | 'garage' | 'freeGarage' | 'shift'
+export type Screen = 'title' | 'levels' | 'briefing' | 'garage' | 'freeGarage' | 'freeOver' | 'shift'
 
 interface ScreenState {
   screen: Screen
@@ -18,6 +18,8 @@ interface ScreenState {
   showGarage: () => void
   /** The garage of free play, before the next day. */
   showFreeGarage: () => void
+  /** The end of a free play run: the dispatch center closed. */
+  showFreeOver: () => void
   showShift: () => void
   /** The shift was started from the briefing (not from a link): the first one can show the guide. */
   fromBriefing: boolean
@@ -50,6 +52,7 @@ export const useScreenStore = create<ScreenState>()((set) => ({
   showBriefing: (levelId) => set({ screen: 'briefing', briefingLevelId: levelId }),
   showGarage: () => set({ screen: 'garage' }),
   showFreeGarage: () => set({ screen: 'freeGarage' }),
+  showFreeOver: () => set({ screen: 'freeOver' }),
   showShift: () => set({ screen: 'shift', fromBriefing: false }),
   fromBriefing: false,
   startFromBriefing: () => set({ screen: 'shift', fromBriefing: true }),

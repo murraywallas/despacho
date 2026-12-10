@@ -98,3 +98,60 @@ test('partida nueva sobre una que sigue pregunta antes, y empezar de cero en los
   await entry.getByRole('button', { name: 'Sí, empezar de nuevo' }).click()
   await expect(page.getByTestId('free-garage').getByRole('heading', { name: 'Día 1' })).toBeVisible()
 })
+
+test('días malos seguidos cierran la central: aviso en el resumen, pantalla de cierre con el récord y solo "Partida nueva"', async ({ page }) => {
+  // Una partida en el día 2 que ya tuvo un día malo: dos días más sin despachar la cierran.
+  await page.addInitScript(() => {
+    if (localStorage.getItem('despacho-free-play')) return
+    const run = {
+      day: 2,
+      seed: 7,
+      moneyKr: 900,
+      neighborhoods: ['norrebro'],
+      restaurants: { norrebro: 4 },
+      fleet: ['bike', 'bike', 'skateboard'],
+      xp: [0, 0, 0],
+      badDays: 1,
+      closed: false,
+      history: [{ day: 1, average: 2, profitKr: 200, delivered: 2, cancelled: 9 }],
+    }
+    localStorage.setItem('despacho-free-play', JSON.stringify({ state: { run, bestDays: 1 }, version: 1 }))
+  })
+  await page.clock.install()
+  await openLevels(page)
+  const entry = page.getByTestId('free-entry')
+  await expect(entry.getByTestId('free-record')).toHaveText('Récord · días aguantados: 1')
+  await entry.getByRole('button', { name: 'Continuar (día 2)' }).click()
+  const garage = page.getByTestId('free-garage')
+  await expect(garage.getByTestId('free-bad-days')).toContainText('Días malos seguidos: 1 de 3')
+  await garage.getByRole('button', { name: 'Salir al día 2' }).click()
+
+  // Día 2 sin despachar: malo. El resumen dice cuántos más aguanta la central.
+  const day2 = await playDay(page)
+  await expect(day2.getByTestId('free-results-status')).toContainText('Días malos que la central aguanta todavía: 1')
+  await day2.getByRole('button', { name: 'Ir al garage (día 3)' }).click()
+  await garage.getByRole('button', { name: 'Salir al día 3' }).click()
+
+  // Día 3, también malo: la central cierra.
+  const day3 = await playDay(page)
+  await expect(day3.getByTestId('free-results-status')).toContainText('la central cerró')
+  await expect(day3.getByRole('button', { name: /Ir al garage/ })).toHaveCount(0)
+  await day3.getByRole('button', { name: 'Ver el cierre' }).click()
+
+  const over = page.getByTestId('free-over')
+  await expect(over.getByRole('heading', { name: 'La central cerró' })).toBeVisible()
+  await expect(over.getByTestId('free-over-days').locator('dd')).toHaveText('3')
+  await expect(over.getByTestId('free-over-delivered').locator('dd')).toHaveText('2')
+  await expect(over.getByTestId('free-over-neighborhoods').locator('dd')).toHaveText('1')
+  await expect(over.getByTestId('free-over-record')).toHaveText('¡Tu mejor partida! Récord · días aguantados: 3')
+  await expect(over.getByRole('button', { name: 'Partida nueva' })).toBeFocused()
+  await over.getByRole('button', { name: 'Volver al inicio' }).click()
+
+  // Después del cierre ya no hay "Continuar": solo una partida nueva, y el récord quedó guardado.
+  await expect(entry.getByRole('button', { name: /Continuar/ })).toHaveCount(0)
+  await expect(entry.getByRole('button', { name: 'Partida nueva' })).toBeVisible()
+  await expect(entry.getByTestId('free-record')).toHaveText('Récord · días aguantados: 3')
+  await page.reload()
+  await expect(entry.getByTestId('free-record')).toHaveText('Récord · días aguantados: 3')
+  await expect(entry.getByRole('button', { name: /Continuar/ })).toHaveCount(0)
+})
