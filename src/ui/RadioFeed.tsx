@@ -1,11 +1,10 @@
 import { Ban, Bike, CircleAlert, PackageCheck, Radio, ReceiptText, UserCheck } from 'lucide-react'
-import { neighborhoodOf } from '../game/levels'
 import type { RadioKind } from '../game/radio'
 import { t } from '../i18n'
 import { useRadioStore } from '../store/radioStore'
 import { useShiftStore } from '../store/shiftStore'
 import { formatGameTime } from './formatClock'
-import { gameTimeOf } from './levelText'
+import { gameTimeFrom } from './levelText'
 import { customerFor } from './customerText'
 import { addressLine } from '../game/customers'
 import { radioText } from './radioText'
@@ -29,9 +28,8 @@ export function RadioFeed() {
   const hidden = useRadioStore((state) => state.hidden)
   const toggleHidden = useRadioStore((state) => state.toggleHidden)
   const restaurants = useShiftStore((state) => state.map.restaurants)
-  const levelId = useShiftStore((state) => state.levelId)
-  const neighborhood = neighborhoodOf(levelId)
-  const time = gameTimeOf(levelId)
+  const neighborhood = useShiftStore((state) => state.neighborhood)
+  const time = gameTimeFrom(useShiftStore((state) => state.balance))
   const shown = entries.slice(-SHOWN)
   const map = useShiftStore((state) => state.map)
   const orders = useShiftStore((state) => state.orderQueue.orders)

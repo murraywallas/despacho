@@ -1,8 +1,7 @@
-import { balanceFor } from '../game/levels'
 import { t } from '../i18n'
 import { useShiftStore } from '../store/shiftStore'
 import { formatGameTime } from './formatClock'
-import { gameTimeOf } from './levelText'
+import { gameTimeFrom } from './levelText'
 
 const PERCENT = 100
 
@@ -10,10 +9,10 @@ const PERCENT = 100
 export function ShiftProgress() {
   const elapsedSec = useShiftStore((state) => state.clock.elapsedSec)
   const durationSec = useShiftStore((state) => state.clock.durationSec)
-  const levelId = useShiftStore((state) => state.levelId)
-  const { peakFromSec, peakToSec } = balanceFor(levelId).orders
+  const balance = useShiftStore((state) => state.balance)
+  const { peakFromSec, peakToSec } = balance.orders
   const share = (sec: number) => Math.min(PERCENT, Math.max(0, (sec / durationSec) * PERCENT))
-  const time = gameTimeOf(levelId)
+  const time = gameTimeFrom(balance)
   const done = Math.round(share(elapsedSec))
 
   return (

@@ -5,6 +5,7 @@ import { useProgressStore } from './store/progressStore'
 import { useScreenStore } from './store/screenStore'
 import { useShiftStore } from './store/shiftStore'
 import { BriefingScreen } from './ui/BriefingScreen'
+import { FreePlayGarageScreen } from './ui/FreePlayGarageScreen'
 import { GarageScreen } from './ui/GarageScreen'
 import { LevelSelect } from './ui/LevelSelect'
 import { TitleScreen } from './ui/TitleScreen'
@@ -41,6 +42,7 @@ export default function App() {
   if (screen === 'shift') return <ShiftScreen />
   if (screen === 'briefing') return <BriefingScreen key={language} />
   if (screen === 'garage') return <GarageScreen key={language} />
+  if (screen === 'freeGarage') return <FreePlayGarageScreen key={language} />
   // The title only redraws its texts: the map and the shift behind it keep going (#149).
   if (screen === 'title') return <TitleScreen />
   // The level select only redraws its texts: the city map isn't built again.

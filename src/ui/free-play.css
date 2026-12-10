@@ -1,0 +1,32 @@
+/* Modo libre en la pantalla de inicio: un bloque compacto debajo de los turnos del barrio. */
+.free-entry {
+  display: grid;
+  gap: 6px;
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+}
+
+.free-entry__title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font-size: calc(12px * var(--text-scale));
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--ink-quiet);
+}
+
+.free-entry__text {
+  margin: 0;
+  font-size: calc(13px * var(--text-scale));
+  color: var(--ink-quiet);
+}
+
+.free-entry__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}

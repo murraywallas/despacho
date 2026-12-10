@@ -5,7 +5,7 @@ import { useShiftStore } from '../store/shiftStore'
 import { ConditionsSlot } from './ConditionsSlot'
 import { formatGameTime } from './formatClock'
 import { Keycap } from './Keycap'
-import { gameTimeOf, levelName } from './levelText'
+import { gameTimeFrom, levelName } from './levelText'
 import { ShiftProgress } from './ShiftProgress'
 import { ShiftRating } from './ShiftRating'
 import { SoundControls } from './SoundControls'
@@ -26,7 +26,8 @@ export function TopBar({ onShowShortcuts, onOpenMenu }: TopBarProps) {
   const clock = useShiftStore((state) => state.clock)
   const callsLeft = useShiftStore((state) => state.callsLeft)
   const levelId = useShiftStore((state) => state.levelId)
-  const gameTime = gameTimeOf(levelId)
+  const freeDay = useShiftStore((state) => state.freeDay)
+  const gameTime = gameTimeFrom(useShiftStore((state) => state.balance))
 
   const status = clock.finished
     ? t('topbar.finished')
@@ -45,6 +46,11 @@ export function TopBar({ onShowShortcuts, onOpenMenu }: TopBarProps) {
         {levelId !== null && (
           <span className="top-bar__level" data-testid="level-name">
             {levelName(levelId)}
+          </span>
+        )}
+        {freeDay !== null && (
+          <span className="top-bar__level" data-testid="free-day">
+            {t('free.day', { day: freeDay })}
           </span>
         )}
         <ConditionsSlot />

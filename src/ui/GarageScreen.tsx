@@ -8,15 +8,11 @@ import { BackdropMap } from './BackdropMap'
 import { levelName, mapLightOf, PANEL_INSET } from './levelText'
 import { RiderSkill } from './RiderSkill'
 import { useGarage, vehicleCostKr } from './useGarage'
-import { VEHICLE_TEXT, VehicleIcon } from './VehicleIcon'
+import { VehicleIcon } from './VehicleIcon'
+import { vehicleName } from './vehicleName'
 import { WeatherAdviceNote } from './WeatherAdviceNote'
 import './garage.css'
 import './levels.css'
-
-function vehicleName(vehicle: string): string {
-  const key = VEHICLE_TEXT[vehicle]
-  return key ? t(key) : vehicle
-}
 
 /**
  * A vehicle in a rider's list. Riders of the level's fleet (with its vehicle included) pay only what a dearer one

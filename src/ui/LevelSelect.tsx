@@ -6,6 +6,7 @@ import { t } from '../i18n'
 import { useProgressStore } from '../store/progressStore'
 import { useScreenStore } from '../store/screenStore'
 import { CityMap, type CityArea } from './CityMap'
+import { FreePlayEntry } from './FreePlayEntry'
 import { RestartGame } from './RestartGame'
 import { LanguageSwitch } from './LanguageSwitch'
 import { useLanguage } from './useLanguage'
@@ -102,6 +103,8 @@ export function LevelSelect() {
             )
           })}
         </ol>
+
+        <FreePlayEntry />
 
         <RestartGame onRestart={() => setNeighborhood(NEIGHBORHOODS[0])} />
       </div>

@@ -20,7 +20,8 @@ interface BalanceData {
     }
   >
   vehicles: Record<string, { speedKmh: number; costPerShiftKr: number }>
-  economy: { startingKr: number }
+  economy: { startingKr: number; hireRiderKr: number }
+  freePlay: { startingKr: number; startRestaurants: number; dayDurationSec: number; startSpawnIntervalSec: number }
   clock: { gameSecondsPerRealSecond: number; speeds: string }
 }
 
@@ -70,3 +71,6 @@ export const startingKr = data.economy.startingKr
 export const fleetCostKr = level.fleet.reduce((sum, vehicle) => sum + data.vehicles[vehicle].costPerShiftKr, 0)
 /** What a vehicle costs per shift (Vehículos tab). */
 export const vehicleCostKr = (vehicle: string) => data.vehicles[vehicle].costPerShiftKr
+
+/** Free play (Libre tab): what day 1 starts with and how long a day lasts. */
+export const freePlay = data.freePlay

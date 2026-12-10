@@ -1,26 +1,24 @@
 import { create } from 'zustand'
-import { clock as clockBalance, clockSpeeds, prototype } from '../game/balance'
+import { clock as clockBalance, clockSpeeds, prototype, type PrototypeBalance } from '../game/balance'
 import type { CityMap } from '../game/cityMap'
 import { setSpeed, togglePause, type ShiftClock, isOver } from '../game/clock'
 import { reorderStops } from '../game/movement'
 import { canShareTrip } from '../game/pickups'
 import { fullTrip } from '../game/tripFill'
 import { keepIfSame, selectedOrderIds, tripIds, waitingQueue } from './selection'
-import { waitingAt, type OrderQueue, type OrderSettings } from '../game/orders'
-import type { Random } from '../game/random'
+import { waitingAt, type OrderQueue } from '../game/orders'
 import type { Rider } from '../game/riders'
-import { advanceShift, capacityOf, dispatchOrders, movementAt, reassignAndStart, shiftSettingsFrom, streetConditionsAt } from '../game/shift'
-import type { StreetGraphFile } from '../game/streetGraph'
-import type { Speeds } from '../game/movement'
-import type { ShiftEvent } from '../game/shiftEvents'
+import { advanceShift, capacityOf, dispatchOrders, reassignAndStart } from '../game/shift'
 import { markSeen, updateFreeSince, type FreeSince } from '../game/attention'
-import { balanceFor, createLevelShift } from '../game/levels'
+import { balanceFor, neighborhoodOf } from '../game/levels'
 import { callCustomer } from '../game/tools'
 import { placeRider } from '../game/placement'
 import type { LonLat } from '../game/streetGraph'
 import { refusalFor, type Refusal } from './refusal'
+import { buildShift, currentRandom, currentSettings, type ShiftSource } from './shiftRules'
 
 export type { Refusal } from './refusal'
+export { closedStretchesAt, levelEvents, orderSettings, settings, speedsAt } from './shiftRules'
 
 interface ShiftState {
   map: CityMap
@@ -82,8 +80,14 @@ interface ShiftState {
   selectNextOrder: (step: 1 | -1) => void
   /** "Jugar otra vez": starts the shift over (clock, orders, riders and stars). */
   restartShift: () => void
-  /** Level being played (a row of the Niveles tab); null is the prototype shift of the Reglas tab. */
+  /** Level being played (a row of the Niveles tab); null is the prototype shift of the Reglas tab, or free play. */
   levelId: string | null
+  /** Day of free play being played; null in a level. */
+  freeDay: number | null
+  /** The rules of the shift being played (clock, orders, events). */
+  balance: PrototypeBalance
+  /** Neighborhood whose streets the shift is played on. */
+  neighborhood: string
   /** Fleet chosen in the garage for this shift; null is the level's suggested fleet. */
   fleet: readonly string[] | null
   /** Experience of each rider (by place) when the shift started. */
@@ -106,6 +110,8 @@ interface ShiftState {
   startShift: () => void
   /** Starts a level from the beginning, with its orders and clock, and the garage's fleet (or the suggested one). */
   startLevel: (levelId: string | null, fleet?: readonly string[], xp?: readonly number[]) => void
+  /** Starts a day of free play with its rules (dayBalance), on a neighborhood's streets. */
+  startFreeDay: (day: number, balance: PrototypeBalance, neighborhood: string, xp: readonly number[]) => void
 }
 
 const NORMAL_SPEED = 1
@@ -115,31 +121,6 @@ const NOBODY_FREED: FreeSince = {}
 
 const NOTHING_SELECTED = { selectedOrderId: null, addedOrderIds: NO_ORDERS, excludedOrderIds: NO_ORDERS, selectedRiderId: null, refusal: null }
 const NEW_PICK = { addedOrderIds: NO_ORDERS, excludedOrderIds: NO_ORDERS }
-
-/** The prototype's rules. Vehicle speeds are the same in every level, so the interface reads them from here. */
-export const settings = shiftSettingsFrom(prototype)
-export const orderSettings: OrderSettings = settings.orders
-
-// The rules of the level being played (orders, deadlines): they change with startLevel.
-let levelSettings = settings
-
-/** Vehicle speeds at this second of the level being played, with its events (rain slows them down). */
-export function speedsAt(nowSec: number): Speeds {
-  return movementAt(levelSettings, nowSec).metersPerSec
-}
-
-/** Streets closed right now in the level being played (marathon), if any. */
-export function closedStretchesAt(nowSec: number, streets: StreetGraphFile): ReadonlySet<string> | undefined {
-  return streetConditionsAt(levelSettings, nowSec, streets)?.closed
-}
-
-/** Events of the level being played (rain…), with when each one starts and ends. */
-export function levelEvents(): readonly ShiftEvent[] {
-  return levelSettings.events
-}
-
-// The random stream of the current shift (orders keep drawing from it as they appear).
-let random: Random
 
 type ShiftData = Pick<
   ShiftState,
@@ -153,6 +134,9 @@ type ShiftData = Pick<
   | 'selectedRiderId'
   | 'callsLeft'
   | 'levelId'
+  | 'freeDay'
+  | 'balance'
+  | 'neighborhood'
   | 'fleet'
   | 'xp'
   | 'freeSince'
@@ -160,23 +144,43 @@ type ShiftData = Pick<
   | 'placing'
 >
 
-/** A fresh shift of a level: clock at the start, no orders, riders at their starting spots. */
-function newShift(levelId: string | null, fleet: readonly string[] | null = null, xp: readonly number[] = [], placing = true): ShiftData {
-  const balance = balanceFor(levelId)
-  levelSettings = shiftSettingsFrom(balance)
-  const fresh = createLevelShift(levelId, fleet ?? undefined, xp)
-  random = fresh.random
-  return { ...fresh.shift, ...NOTHING_SELECTED, callsLeft: balance.tools.callsPerShift, levelId, fleet, xp, freeSince: NOBODY_FREED, placing }
+/** What a level's shift (or the prototype's, with null) is built from. */
+const levelSource = (levelId: string | null): ShiftSource => ({
+  levelId,
+  freeDay: null,
+  balance: balanceFor(levelId),
+  neighborhood: neighborhoodOf(levelId),
+})
+
+/** A fresh shift: clock at the start, no orders, riders at their starting spots. */
+function newShift(source: ShiftSource, fleet: readonly string[] | null = null, xp: readonly number[] = [], placing = true): ShiftData {
+  const shift = buildShift(source, fleet, xp)
+  const { levelId, freeDay, balance, neighborhood } = source
+  return {
+    ...shift,
+    ...NOTHING_SELECTED,
+    callsLeft: balance.tools.callsPerShift,
+    levelId,
+    freeDay,
+    balance,
+    neighborhood,
+    fleet,
+    xp,
+    freeSince: NOBODY_FREED,
+    placing,
+  }
 }
 
 export const useShiftStore = create<ShiftState>()((set, get) => ({
-  ...newShift(null, null, [], false),
-  restartShift: () => set((state) => newShift(state.levelId, state.fleet, state.xp)),
-  startLevel: (levelId, fleet, xp) => set(newShift(levelId, fleet ?? null, xp ?? [])),
+  ...newShift(levelSource(null), null, [], false),
+  restartShift: () => set((state) => newShift(state, state.fleet, state.xp)),
+  startLevel: (levelId, fleet, xp) => set(newShift(levelSource(levelId), fleet ?? null, xp ?? [])),
+  startFreeDay: (day, balance, neighborhood, xp) =>
+    set(newShift({ levelId: null, freeDay: day, balance, neighborhood }, null, xp)),
   tick: (dtSec) =>
     set((state) => {
       if (state.placing) return state
-      const next = advanceShift(state, dtSec, random, levelSettings)
+      const next = advanceShift(state, dtSec, currentRandom(), currentSettings())
       if (next === state) return state
       const statusOf = (id: string) => next.orderQueue.orders.find((order) => order.id === id)?.status
       const stillPending = (id: string) => statusOf(id) === 'pending'

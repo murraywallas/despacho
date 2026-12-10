@@ -206,7 +206,7 @@ export function growRestaurants(state: FreePlayState, rules: FreePlayBalance = f
 /** What a finished day leaves: its orders and the riders that went out. */
 export interface DayEnd {
   readonly orders: readonly Order[]
-  readonly riders: readonly { readonly id: string; readonly number: number }[]
+  readonly riders: readonly { readonly id: string; readonly number: number; readonly vehicle?: string }[]
 }
 
 export interface DayRules {
@@ -228,9 +228,11 @@ export function closeDay(state: FreePlayState, end: DayEnd, options: DayRules = 
   const balance = dayBalance(state, rules)
   const xpRules = options.experience ?? experience
   const salaries = salariesKr(state.xp, state.fleet.length, xpRules)
+  // The vehicles that really went out: a strike swaps some for the day.
+  const fleetOut = state.fleet.map((vehicle, place) => end.riders.find((rider) => rider.number === place + 1)?.vehicle ?? vehicle)
   const money = shiftMoney(
     end.orders,
-    state.fleet,
+    fleetOut,
     costOf,
     balance.heat,
     balance.rating,
