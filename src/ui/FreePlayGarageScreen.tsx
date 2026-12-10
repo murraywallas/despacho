@@ -1,21 +1,22 @@
 import { ArrowLeft, Play, UserPlus } from 'lucide-react'
 import { economy, vehicles } from '../game/balance'
-import { dayBalance, startingFleetOf, type FreePlayState } from '../game/freePlay'
+import { dayBalance, neighborhoodPriceKr, startingFleetOf, type FreePlayState } from '../game/freePlay'
 import { freePlay } from '../game/freePlayBalance'
 import { canHire, dayCostKr, runVehicles, vehicleCostForKr } from '../game/freePlayGarage'
 import { t } from '../i18n'
 import { useFreePlayStore } from '../store/freePlayStore'
 import { useScreenStore } from '../store/screenStore'
-import { BackdropMap } from './BackdropMap'
 import { eventName } from './eventText'
 import { formatKr } from './formatKr'
 import { formatRating } from './formatRating'
+import { FreePlayCityMap } from './FreePlayCityMap'
 import { playFreeDay } from './freePlayActions'
-import { PANEL_INSET } from './levelText'
+import { neighborhoodName, PANEL_INSET } from './levelText'
 import { VehicleIcon } from './VehicleIcon'
 import { vehicleName } from './vehicleName'
 import './garage.css'
 import './levels.css'
+import './free-play.css'
 
 /** A vehicle in a rider's list: free for a rider of the starting fleet on their own vehicle, its cost per day otherwise. */
 function optionLabel(place: number, vehicle: string): string {
@@ -26,7 +27,10 @@ function optionLabel(place: number, vehicle: string): string {
     : t('garage.optionIncluded', { vehicle: vehicleName(vehicle) })
 }
 
-/** Between two days of free play: what today brings, the money, each rider's vehicle and hiring one more (#159). */
+/**
+ * Between two days of free play: what today brings, the money, each rider's vehicle, hiring one more (#159) and,
+ * on the city map, buying a neighborhood (#160).
+ */
 export function FreePlayGarageScreen() {
   const run = useFreePlayStore((state) => state.run)
   if (!run) return null
@@ -37,6 +41,7 @@ function FreeGarage({ run }: { run: FreePlayState }) {
   const showLevels = useScreenStore((state) => state.showLevels)
   const setVehicle = useFreePlayStore((state) => state.setVehicle)
   const hire = useFreePlayStore((state) => state.hire)
+  const buy = useFreePlayStore((state) => state.buy)
   const today = dayBalance(run)
   const events = (today.events ?? []).map((event) => eventName(event.event))
   const yesterday = run.history.at(-1)
@@ -44,7 +49,7 @@ function FreeGarage({ run }: { run: FreePlayState }) {
 
   return (
     <main className="levels" aria-labelledby="free-garage-title">
-      <BackdropMap leftInset={PANEL_INSET} neighborhood={run.neighborhoods[0]} />
+      <FreePlayCityMap run={run} onBuy={buy} leftInset={PANEL_INSET} />
       <section className="levels__panel floating-panel garage" data-testid="free-garage">
         <p className="levels__app">{t('free.eyebrow')}</p>
         <h1 className="levels__title" id="free-garage-title" data-testid="free-garage-day">
@@ -57,6 +62,15 @@ function FreeGarage({ run }: { run: FreePlayState }) {
           })}{' '}
           {events.length > 0 ? t('free.garage.events', { events: events.join(', ') }) : t('free.garage.noEvents')}
         </p>
+        {!run.closed && (
+          <p className="levels__intro" data-testid="free-neighborhoods">
+            {t('free.garage.neighborhoods', {
+              names: run.neighborhoods.map(neighborhoodName).join(', '),
+              price: formatKr(neighborhoodPriceKr(run)),
+              restaurants: freePlay.newNeighborhoodRestaurants,
+            })}
+          </p>
+        )}
         {yesterday && (
           <p className="levels__intro" data-testid="free-yesterday">
             {t('free.garage.yesterday', {

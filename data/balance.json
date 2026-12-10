@@ -273,7 +273,9 @@
         "e_scooter",
         "motorcycle",
         "car"
-      ]
+      ],
+      "centerLat": 55.6795,
+      "centerLon": 12.5785
     },
     "christianshavn": {
       "order": 5,
@@ -288,7 +290,9 @@
         "e_scooter",
         "motorcycle",
         "car"
-      ]
+      ],
+      "centerLat": 55.6725,
+      "centerLon": 12.5925
     },
     "osterbro": {
       "order": 6,
@@ -303,7 +307,9 @@
         "e_scooter",
         "motorcycle",
         "car"
-      ]
+      ],
+      "centerLat": 55.7075,
+      "centerLon": 12.577
     },
     "amager_vest": {
       "order": 7,

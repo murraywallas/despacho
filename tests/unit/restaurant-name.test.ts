@@ -15,6 +15,17 @@ describe('nombres de restaurantes', () => {
     }
   })
 
+  test('en el modo libre el nombre sale del barrio donde está el restaurante', () => {
+    const restaurant = { id: 'r4', label: 'D', home: { neighborhood: 'frederiksberg', id: 'r1' } }
+    expect(restaurantName(restaurant, 'norrebro')).toBe('D · Smørrebrød Allé')
+  })
+
+  test('hasta 6 restaurantes por barrio tienen nombre (el tope del modo libre)', () => {
+    for (const area of ['norrebro', 'vesterbro', 'frederiksberg']) {
+      for (let number = 1; number <= 6; number++) expect(hasText(`restaurants.${area}.r${number}`)).toBe(true)
+    }
+  })
+
   test('sin nombre en es.json, "Restaurante" y la letra', () => {
     expect(restaurantName({ id: 'r99', label: 'Z' })).toBe('Restaurante Z')
   })

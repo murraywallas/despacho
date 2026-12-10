@@ -173,7 +173,11 @@ export function dayBalance(
     ...base,
     seed: daySeedOf(state),
     shift: { startHour: rules.dayStartHour, durationSec: rules.dayDurationSec },
-    restaurants: { ...base.restaurants, count: restaurantCount(state) },
+    restaurants: {
+      ...base.restaurants,
+      count: restaurantCount(state),
+      byNeighborhood: Object.fromEntries(state.neighborhoods.map((id) => [id, state.restaurants[id] ?? 0])),
+    },
     riders: { ...base.riders, fleet: dayFleetOf(state, events).join(', ') },
     orders: {
       ...base.orders,

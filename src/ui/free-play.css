@@ -56,3 +56,46 @@
   font: 600 calc(12px * var(--text-scale)) / 1.4 var(--font-mono);
   font-variant-numeric: tabular-nums;
 }
+
+/* Copenhague entre días (#160): los barrios abiertos enmarcados y claros; los cerrados, apagados, con su precio. */
+.free-city__open {
+  border-style: solid;
+}
+
+.free-city__areas {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.free-city__area {
+  cursor: default;
+  padding: 4px 8px;
+}
+
+.free-city__area:hover {
+  border-color: var(--line);
+}
+
+.free-city__area[data-status='open'] {
+  border-color: var(--accent);
+}
+
+.free-city__area[data-status='notNeighbor'],
+.free-city__area[data-status='soon'] {
+  color: var(--ink-quiet);
+  background: color-mix(in srgb, var(--surface) 70%, transparent);
+  border-style: dashed;
+}
+
+.free-city__area[data-status='forSale'] {
+  color: var(--ink-quiet);
+}
+
+.free-city__buy {
+  gap: 6px;
+  padding: 4px 8px;
+  font-family: var(--font-mono);
+  font-size: calc(12px * var(--text-scale));
+  font-variant-numeric: tabular-nums;
+}

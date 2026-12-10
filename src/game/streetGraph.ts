@@ -53,3 +53,62 @@ export function distanceM(a: LonLat, b: LonLat): number {
   const h = Math.sin(dLat / 2) ** 2 + Math.cos(a[1] * toRad) * Math.cos(b[1] * toRad) * Math.sin(dLon / 2) ** 2
   return 2 * EARTH_RADIUS_M * Math.asin(Math.sqrt(h))
 }
+
+export const coordinateKey = (point: LonLat): string => `${point[0]},${point[1]}`
+
+/**
+ * One street graph out of the graphs of neighboring areas. Neighbors share the crossings along their border: the
+ * same OpenStreetMap node has the same coordinates in both files, so it becomes one crossing and a route can go
+ * from one area into the other. A stretch in both files is kept once. The first file keeps its node ids.
+ */
+export function mergeStreetGraphs(files: readonly StreetGraphFile[]): StreetGraphFile {
+  if (files.length === 0) throw new Error('No hay calles para unir.')
+  if (files.length === 1) return files[0]
+  const kinds = files[0].kinds
+  const nodes: LonLat[] = []
+  const nodeIds = new Map<string, number>()
+  const edges: StreetEdge[] = []
+  const edgeKeys = new Set<string>()
+  for (const file of files) {
+    if (file.kinds.join() !== kinds.join()) throw new Error('Los archivos de calles tienen tipos de calle distintos.')
+    const idOf = file.nodes.map((point) => {
+      const key = coordinateKey(point)
+      let id = nodeIds.get(key)
+      if (id === undefined) {
+        id = nodes.length
+        nodeIds.set(key, id)
+        nodes.push(point)
+      }
+      return id
+    })
+    for (const [from, to, lengthM, kind, flags] of file.edges) {
+      // Two OSM ways over the same pair of crossings (a street and a footway) stay as two stretches.
+      const edge: StreetEdge = [idOf[from], idOf[to], lengthM, kind, flags]
+      const key = `${edge[0]}-${edge[1]}-${kind}-${flags}`
+      if (edgeKeys.has(key)) continue
+      edgeKeys.add(key)
+      edges.push(edge)
+    }
+  }
+  const boxes = files.map((file) => file.bbox)
+  return {
+    attribution: files[0].attribution,
+    // The oldest data among the files.
+    osmTimestamp: files.map((file) => file.osmTimestamp).sort()[0],
+    bbox: [
+      Math.min(...boxes.map((box) => box[0])),
+      Math.min(...boxes.map((box) => box[1])),
+      Math.max(...boxes.map((box) => box[2])),
+      Math.max(...boxes.map((box) => box[3])),
+    ],
+    kinds,
+    nodes,
+    edges,
+  }
+}
+
+/** True when two street graphs share at least one crossing: their areas touch and a route can cross the border. */
+export function sharesCrossings(a: StreetGraphFile, b: StreetGraphFile): boolean {
+  const keys = new Set(a.nodes.map(coordinateKey))
+  return b.nodes.some((point) => keys.has(coordinateKey(point)))
+}

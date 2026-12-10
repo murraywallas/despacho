@@ -4,8 +4,8 @@
  */
 import { experience, fleetOf, levelBalance, levelIds, levels, prototype, type PrototypeBalance } from './balance'
 import { levelOf, speedBonusOf, type ExperienceRules } from './experience'
-import type { RestaurantCluster } from './cityMap'
-import { bikeNetworkOf, DEFAULT_NEIGHBORHOOD, networkOf, ZONES } from './neighborhoods'
+import type { RestaurantCluster, RestaurantGroup } from './cityMap'
+import { areaOf, bikeNetworkOfArea, DEFAULT_NEIGHBORHOOD, networkOfArea, nodesOfNeighborhood, ZONES } from './neighborhoods'
 import { spawnIntervalAt, type OrderSettings } from './orders'
 import { createShift } from './shift'
 
@@ -140,14 +140,43 @@ export function clusterOf(balance: PrototypeBalance): RestaurantCluster | undefi
   return { center, radiusM: zoneRadiusM, count: zoneRestaurants }
 }
 
-/** A fresh shift with these rules and seed, on the streets of a neighborhood. */
+/**
+ * Where a shift is played: the neighborhoods with restaurants of free play (restaurants.byNeighborhood), or else
+ * the one neighborhood given.
+ */
+export function playAreaOf(balance: PrototypeBalance, neighborhood: string): string[] {
+  const open = Object.keys(balance.restaurants.byNeighborhood ?? {})
+  return areaOf(open.length > 0 ? open : neighborhood)
+}
+
+/** Free play: each open neighborhood's restaurants, on its own crossings of the area. */
+function groupsOf(balance: PrototypeBalance, area: string | readonly string[]): RestaurantGroup[] | undefined {
+  const counts = balance.restaurants.byNeighborhood
+  if (!counts) return undefined
+  return areaOf(area)
+    .filter((id) => (counts[id] ?? 0) > 0)
+    .map((id) => ({ neighborhood: id, count: counts[id], nodes: nodesOfNeighborhood(area, id) }))
+}
+
+/**
+ * A fresh shift with these rules and seed, on the streets of a neighborhood (or of several neighbors joined). With
+ * restaurants.byNeighborhood (free play), each neighborhood's restaurants stand inside it.
+ */
 export function createAreaShift(
   balance: PrototypeBalance,
   seed: number,
-  area: string,
+  area: string | readonly string[],
   xp: readonly number[] = [],
 ): ReturnType<typeof createShift> {
-  return createShift(balance, seed, bikeNetworkOf(area), (vehicle) => networkOf(area, vehicle), clusterOf(balance), skillsFrom(xp))
+  return createShift(
+    balance,
+    seed,
+    bikeNetworkOfArea(area),
+    (vehicle) => networkOfArea(area, vehicle),
+    clusterOf(balance),
+    skillsFrom(xp),
+    groupsOf(balance, area),
+  )
 }
 
 /** Each rider's level and speed bonus, from the experience of each place (rider 1 is place 0). */

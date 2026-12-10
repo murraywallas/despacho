@@ -8,6 +8,7 @@ import { gameTimeFrom } from './levelText'
 import { customerFor } from './customerText'
 import { addressLine } from '../game/customers'
 import { radioText } from './radioText'
+import { useArea } from './useNeighborhood'
 
 /** Lines on screen at once: the radio tells what just happened, it is not a log to read. */
 const SHOWN = 3
@@ -29,6 +30,7 @@ export function RadioFeed() {
   const toggleHidden = useRadioStore((state) => state.toggleHidden)
   const restaurants = useShiftStore((state) => state.map.restaurants)
   const neighborhood = useShiftStore((state) => state.neighborhood)
+  const area = useArea()
   const time = gameTimeFrom(useShiftStore((state) => state.balance))
   const shown = entries.slice(-SHOWN)
   const map = useShiftStore((state) => state.map)
@@ -37,7 +39,7 @@ export function RadioFeed() {
   const customerOfNumber = (number: number) => {
     const order = orders.find((candidate) => candidate.number === number)
     if (!order) return undefined
-    const customer = customerFor(map, order, neighborhood)
+    const customer = customerFor(map, order, area)
     return customer.address ? `${customer.name} (${addressLine(customer.address)})` : customer.name
   }
 
