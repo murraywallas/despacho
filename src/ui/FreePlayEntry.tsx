@@ -11,6 +11,7 @@ import './free-play.css'
  */
 export function FreePlayEntry() {
   const run = useFreePlayStore((state) => state.run)
+  const bestDays = useFreePlayStore((state) => state.bestDays)
   const newRun = useFreePlayStore((state) => state.newRun)
   const showFreeGarage = useScreenStore((state) => state.showFreeGarage)
   const [asking, setAsking] = useState(false)
@@ -30,6 +31,11 @@ export function FreePlayEntry() {
       <p className="free-entry__text">
         {run?.closed ? t('free.entry.closed', { day: run.day - 1 }) : t('free.entry.text')}
       </p>
+      {bestDays > 0 && (
+        <p className="free-entry__record" data-testid="free-record">
+          {t('free.record', { days: bestDays })}
+        </p>
+      )}
       {asking && going ? (
         <div className="restart-game" role="alertdialog" aria-labelledby="free-new-title" data-testid="free-new-confirm">
           <p className="restart-game__title" id="free-new-title">
