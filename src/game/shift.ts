@@ -10,7 +10,7 @@ import { closedStretches, rerouteAround } from './closures'
 import { CLOSURES } from './neighborhoods'
 import type { StreetGraphFile } from './streetGraph'
 import { cancelExpired, closeShift, hasFoodOnTheWay } from './cancellation'
-import { createCityMap, type CityMap, type RestaurantCluster } from './cityMap'
+import { createCityMap, type CityMap, type RestaurantCluster, type RestaurantGroup } from './cityMap'
 import { createClock, finishClosing, startClosing, tick, type ShiftClock } from './clock'
 import { assignOrders, capacityOf } from './dispatch'
 
@@ -161,11 +161,12 @@ export function createShift(
   networkOf: (vehicle: string) => StreetNetwork = norrebroNetworkFor,
   cluster?: RestaurantCluster,
   skillOf?: (place: number) => { readonly level: number; readonly speedBonus: number } | undefined,
+  groups?: readonly RestaurantGroup[],
 ): { shift: ShiftSnapshot; random: Random } {
   const random = createRandom(seed)
   const fleet = fleetOf(balance)
   const networks = Object.fromEntries(fleet.map((vehicle) => [vehicle, networkOf(vehicle)]))
-  const map = createCityMap(network, balance.restaurants.count, random, networks, cluster, balance.restaurants.minSpacingM)
+  const map = createCityMap(network, balance.restaurants.count, random, networks, cluster, balance.restaurants.minSpacingM, groups)
   return {
     random,
     shift: {

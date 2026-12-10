@@ -54,7 +54,7 @@ export function distanceM(a: LonLat, b: LonLat): number {
   return 2 * EARTH_RADIUS_M * Math.asin(Math.sqrt(h))
 }
 
-const coordinateKey = (point: LonLat): string => `${point[0]},${point[1]}`
+export const coordinateKey = (point: LonLat): string => `${point[0]},${point[1]}`
 
 /**
  * One street graph out of the graphs of neighboring areas. Neighbors share the crossings along their border: the

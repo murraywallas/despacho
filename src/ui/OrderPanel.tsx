@@ -12,7 +12,7 @@ import { FoodHeat } from './FoodHeat'
 import { gameMinutes } from './formatClock'
 import { gameTime } from './gameTime'
 import { restaurantName } from './restaurantName'
-import { useNeighborhood } from './useNeighborhood'
+import { useArea, useNeighborhood } from './useNeighborhood'
 import { RIDER_DRAG_TYPE } from './RiderCard'
 import { SuggestedRider } from './SuggestedRider'
 
@@ -130,6 +130,7 @@ export function OrderPanel() {
   const orders = useShiftStore((state) => state.orderQueue.orders)
   const restaurants = useShiftStore((state) => state.map.restaurants)
   const neighborhood = useNeighborhood()
+  const area = useArea()
   const nowSec = useShiftStore((state) => state.clock.elapsedSec)
   const selectedOrderId = useShiftStore((state) => state.selectedOrderId)
   // The orders of the trip being put together (the picked one and the others of its restaurant that go with it).
@@ -168,7 +169,7 @@ export function OrderPanel() {
               order={order}
               nowSec={nowSec}
               restaurantName={nameOf(order.restaurantId)}
-              customer={customerLabel(customerFor(map, order, neighborhood))}
+              customer={customerLabel(customerFor(map, order, area))}
               selected={order.id === selectedOrderId || trip.includes(order.id)}
               onSelect={selectOrder}
               onDropRider={dispatchByDrop}

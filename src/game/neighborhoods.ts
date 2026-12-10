@@ -13,7 +13,7 @@ import closures from '../../data/closures.json'
 import type { Closure } from './closures'
 import { neighborhoods, routing, vehicles } from './balance'
 import { bikeProfile, createNetwork, vehicleProfile, type StreetNetwork } from './routing'
-import { mergeStreetGraphs, sharesCrossings, type LonLat, type StreetGraphFile } from './streetGraph'
+import { coordinateKey, mergeStreetGraphs, sharesCrossings, type LonLat, type StreetGraphFile } from './streetGraph'
 
 /** Real addresses of each neighborhood (npm run addresses): where customers live, for show. */
 export const ADDRESSES: Readonly<Record<string, AddressBookFile>> = {
@@ -61,7 +61,11 @@ export function areaOf(area: string | readonly string[]): string[] {
   return ids.sort((a, b) => orderOf(a) - orderOf(b) || a.localeCompare(b))
 }
 
-const areaKey = (area: string | readonly string[]) => areaOf(area).join('+')
+/** One text for an area ("norrebro+frederiksberg"), the same for the same neighborhoods in any order. */
+export const areaKey = (area: string | readonly string[]): string => areaOf(area).join('+')
+
+/** The neighborhoods of an area from its text (areaKey). */
+export const areaFromKey = (key: string): string[] => areaOf(key.split('+'))
 
 /** True when two neighborhoods share streets along their border (Nørrebro and Frederiksberg do; Nørrebro and Vesterbro don't). */
 export function areNeighbors(a: string, b: string): boolean {
@@ -139,6 +143,28 @@ export function addressesOfArea(area: string | readonly string[]): AddressBookFi
     streets,
     addresses,
   }
+}
+
+const areaNodes = new Map<string, ReadonlySet<number>>()
+
+/**
+ * The crossings of an area that stand in one of its neighborhoods (by their ids in streetsOfArea). A crossing on the
+ * border belongs to both neighbors.
+ */
+export function nodesOfNeighborhood(area: string | readonly string[], neighborhood: string): ReadonlySet<number> {
+  const key = `${areaKey(area)}:${neighborhood}`
+  let nodes = areaNodes.get(key)
+  if (!nodes) {
+    if (!areaOf(area).includes(neighborhood)) throw new Error(`El barrio ${neighborhood} no está en el área ${areaKey(area)}.`)
+    const own = new Set(streetsOf(neighborhood).nodes.map(coordinateKey))
+    const found = new Set<number>()
+    streetsOfArea(area).nodes.forEach((point, id) => {
+      if (own.has(coordinateKey(point))) found.add(id)
+    })
+    nodes = found
+    areaNodes.set(key, nodes)
+  }
+  return nodes
 }
 
 const bikeNetworks = new Map<string, StreetNetwork>()

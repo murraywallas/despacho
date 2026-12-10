@@ -31,6 +31,11 @@ export interface PrototypeBalance {
     readonly zone?: string
     readonly zoneRestaurants?: number
     readonly zoneRadiusM?: number
+    /**
+     * Free play: how many restaurants stand in each open neighborhood (ids of the Barrios tab). The shift is played
+     * on all of them joined, and each one's restaurants stand inside it.
+     */
+    readonly byNeighborhood?: Readonly<Record<string, number>>
   }
   readonly orders: {
     readonly spawnIntervalSec: number
@@ -219,6 +224,9 @@ export interface NeighborhoodBalance {
   readonly order: number
   /** Vehicles the garage offers there (ids of the Vehículos tab). */
   readonly vehicles: readonly string[]
+  /** Middle of a neighborhood without streets yet, where free play's map shows it as "coming soon" (optional). */
+  readonly centerLat?: number
+  readonly centerLon?: number
 }
 
 export const neighborhoods: Readonly<Record<string, NeighborhoodBalance>> = data.neighborhoods

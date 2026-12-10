@@ -15,6 +15,11 @@ export interface Restaurant {
   /** Short label drawn on the map: "A", "B"… */
   readonly label: string
   readonly node: NodeId
+  /**
+   * Free play: the neighborhood it stands in and its id there ("r1"…), which give it its name. Missing in a
+   * level, where the id is already the one of the neighborhood.
+   */
+  readonly home?: { readonly neighborhood: string; readonly id: string }
 }
 
 export interface CityMap {
@@ -119,7 +124,56 @@ export function placeRestaurants(
   return restaurants
 }
 
-/** The city of a shift. networks: the streets of each vehicle of the fleet, by vehicle id. */
+/** Free play: the restaurants of one open neighborhood, on its own crossings of the joined area. */
+export interface RestaurantGroup {
+  readonly neighborhood: string
+  readonly count: number
+  readonly nodes: ReadonlySet<NodeId>
+}
+
+/**
+ * Picks the restaurants of each neighborhood on main streets inside it, in the order given: letters and ids run
+ * across the whole city (A, B, C…), and each one keeps its place in its own neighborhood for its name. No two
+ * stand closer than minSpacingM.
+ */
+export function placeGroupedRestaurants(
+  network: StreetNetwork,
+  groups: readonly RestaurantGroup[],
+  random: Random,
+  others: readonly StreetNetwork[] = [],
+  minSpacingM = 0,
+): Restaurant[] {
+  const spots = findAddresses(network, 'major', others)
+  const restaurants: Restaurant[] = []
+  for (const group of groups) {
+    const own = spots.filter((node) => group.nodes.has(node))
+    if (group.count > own.length) throw new Error(`No entran ${group.count} restaurantes en las avenidas de ${group.neighborhood}.`)
+    let placed = 0
+    let tries = 0
+    while (placed < group.count) {
+      if (tries++ > own.length * 50) throw new Error(`No entran ${group.count} restaurantes separados en ${group.neighborhood}.`)
+      const node = own[randomInt(random, own.length)]
+      const position = network.streets.nodes[node]
+      const tooClose = (restaurant: Restaurant) =>
+        restaurant.node === node || distanceM(network.streets.nodes[restaurant.node], position) < minSpacingM
+      if (restaurants.some(tooClose)) continue
+      placed++
+      const number = restaurants.length + 1
+      restaurants.push({
+        id: `r${number}`,
+        label: String.fromCharCode(FIRST_LABEL + number - 1),
+        node,
+        home: { neighborhood: group.neighborhood, id: `r${placed}` },
+      })
+    }
+  }
+  return restaurants
+}
+
+/**
+ * The city of a shift. networks: the streets of each vehicle of the fleet, by vehicle id. With groups (free play),
+ * each neighborhood's restaurants stand inside it and restaurantCount and cluster are not used.
+ */
 export function createCityMap(
   network: StreetNetwork,
   restaurantCount: number,
@@ -127,12 +181,15 @@ export function createCityMap(
   networks: Readonly<Record<string, StreetNetwork>> = {},
   cluster?: RestaurantCluster,
   minSpacingM = 0,
+  groups?: readonly RestaurantGroup[],
 ): CityMap {
   const others = Object.values(networks)
   return {
     network,
     networks,
-    restaurants: placeRestaurants(network, restaurantCount, random, others, cluster, minSpacingM),
+    restaurants: groups
+      ? placeGroupedRestaurants(network, groups, random, others, minSpacingM)
+      : placeRestaurants(network, restaurantCount, random, others, cluster, minSpacingM),
     addresses: findAddresses(network, undefined, others),
   }
 }

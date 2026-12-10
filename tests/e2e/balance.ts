@@ -21,7 +21,15 @@ interface BalanceData {
   >
   vehicles: Record<string, { speedKmh: number; costPerShiftKr: number }>
   economy: { startingKr: number; hireRiderKr: number }
-  freePlay: { startingKr: number; startRestaurants: number; dayDurationSec: number; startSpawnIntervalSec: number }
+  freePlay: {
+    startingKr: number
+    startRestaurants: number
+    dayDurationSec: number
+    startSpawnIntervalSec: number
+    neighborhoodBaseKr: number
+    neighborhoodStepKr: number
+    newNeighborhoodRestaurants: number
+  }
   clock: { gameSecondsPerRealSecond: number; speeds: string }
 }
 

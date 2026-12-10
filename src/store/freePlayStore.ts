@@ -2,6 +2,7 @@ import { create } from 'zustand'
 import { persist, type PersistStorage } from 'zustand/middleware'
 import { closeDay, startFreePlay, type DayEnd, type FreePlayState } from '../game/freePlay'
 import { hireFreeRider, setRiderVehicle } from '../game/freePlayGarage'
+import { buyNeighborhood } from '../game/freePlayCity'
 import { bestDaysWith } from '../game/freePlayRecord'
 import { cleanRun, FREE_PLAY_SAVE_VERSION } from '../game/freePlaySave'
 import { browserStorage } from './safeStorage'
@@ -21,6 +22,8 @@ interface FreePlayStore extends SavedFreePlay {
   hire: () => void
   /** Puts one rider (by place, 0 = rider 1) on another vehicle. */
   setVehicle: (place: number, vehicle: string) => void
+  /** Buys a neighborhood next to an open one: it opens tomorrow with its first restaurants. */
+  buy: (neighborhood: string) => void
 }
 
 /** Seeds of new runs: any whole number up to this one. */
@@ -44,6 +47,7 @@ export const useFreePlayStore = create<FreePlayStore>()(
         }),
       hire: () => set((state) => (state.run ? { run: hireFreeRider(state.run) } : state)),
       setVehicle: (place, vehicle) => set((state) => (state.run ? { run: setRiderVehicle(state.run, place, vehicle) } : state)),
+      buy: (neighborhood) => set((state) => (state.run ? { run: buyNeighborhood(state.run, neighborhood) } : state)),
     }),
     {
       name: 'despacho-free-play',

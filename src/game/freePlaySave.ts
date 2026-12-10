@@ -5,6 +5,7 @@
  */
 import { neighborhoods, vehicles } from './balance'
 import type { DayRecord, FreePlayState } from './freePlay'
+import { isConnectedArea, STREETS } from './neighborhoods'
 
 /** Version of the free play save. Raise it when the shape changes. */
 export const FREE_PLAY_SAVE_VERSION = 1
@@ -44,7 +45,9 @@ export function cleanRun(raw: unknown): FreePlayState | undefined {
   const { day, seed, moneyKr, neighborhoods: open, fleet, xp, badDays, closed } = raw
   if (!isCount(day) || day < 1 || !isNumber(seed) || !isNumber(moneyKr) || !isCount(badDays)) return undefined
   if (typeof closed !== 'boolean') return undefined
-  if (!Array.isArray(open) || open.length === 0 || !open.every((id) => typeof id === 'string' && neighborhoods[id])) return undefined
+  if (!Array.isArray(open) || open.length === 0 || new Set(open).size !== open.length) return undefined
+  // Open neighborhoods have streets and touch each other: the day is played on all of them joined.
+  if (!open.every((id) => typeof id === 'string' && neighborhoods[id] && STREETS[id]) || !isConnectedArea(open as string[])) return undefined
   if (!Array.isArray(fleet) || fleet.length === 0 || !fleet.every((vehicle) => typeof vehicle === 'string' && vehicles[vehicle])) {
     return undefined
   }

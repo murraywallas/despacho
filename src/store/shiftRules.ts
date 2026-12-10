@@ -3,7 +3,7 @@
  * shift store builds every new shift here; the map and the riders read the speeds and closed streets from here.
  */
 import { prototype, type PrototypeBalance } from '../game/balance'
-import { createAreaShift, withFleet } from '../game/levels'
+import { createAreaShift, playAreaOf, withFleet } from '../game/levels'
 import type { Speeds } from '../game/movement'
 import type { OrderSettings } from '../game/orders'
 import type { Random } from '../game/random'
@@ -19,7 +19,10 @@ export interface ShiftSource {
   readonly freeDay: number | null
   /** The rules of the shift, before the garage's fleet. */
   readonly balance: PrototypeBalance
-  /** Neighborhood whose streets the shift is played on. */
+  /**
+   * Neighborhood whose streets the shift is played on. In free play, the first one opened: the day is played on
+   * every open neighborhood joined (balance.restaurants.byNeighborhood).
+   */
   readonly neighborhood: string
 }
 
@@ -41,7 +44,7 @@ export const currentRandom = (): Random => random
 export function buildShift(source: ShiftSource, fleet: readonly string[] | null, xp: readonly number[]) {
   current = shiftSettingsFrom(source.balance)
   const balance = withFleet(source.balance, fleet ?? undefined)
-  const fresh = createAreaShift(balance, balance.seed, source.neighborhood, xp)
+  const fresh = createAreaShift(balance, balance.seed, playAreaOf(balance, source.neighborhood), xp)
   random = fresh.random
   return fresh.shift
 }

@@ -23,7 +23,7 @@ import { customerFor, customerLabel } from './customerText'
 import { MapMarkerContent } from './MapMarkerContent'
 import { RestaurantPopup } from './RestaurantPopup'
 import { restaurantName } from './restaurantName'
-import { useNeighborhood } from './useNeighborhood'
+import { useArea, useNeighborhood } from './useNeighborhood'
 import { VEHICLE_TEXT } from './VehicleIcon'
 import { useWindArrow } from './WindArrow'
 import { useAttention } from './useAttention'
@@ -89,6 +89,7 @@ export function MapView({ map, orders, riders, selectedOrderId }: MapViewProps) 
   const pickRider = useShiftStore((state) => state.pickRider)
   const sendRiderTo = useShiftStore((state) => state.sendRiderTo)
   const neighborhood = useNeighborhood()
+  const area = useArea()
   // The markers' names follow the language (they are set outside React).
   const language = useLanguage()
   const streets = map.network.streets
@@ -154,7 +155,7 @@ export function MapView({ map, orders, riders, selectedOrderId }: MapViewProps) 
     // Who ordered and where, on the customer's dot.
     const withCustomer = (marker: MapMarker): MapMarker => {
       const order = orders.find((candidate) => candidate.id === marker.id)
-      return order ? { ...marker, detail: customerLabel(customerFor(map, order, neighborhood)) } : marker
+      return order ? { ...marker, detail: customerLabel(customerFor(map, order, area)) } : marker
     }
     return buildMarkers(map, orders, riders, selection, (order) => urgencyOf(order, nowSec, urgentBelowSec)).map((marker) =>
       marker.kind === 'rider' && marker.rider && attention.has(marker.id)
@@ -163,7 +164,7 @@ export function MapView({ map, orders, riders, selectedOrderId }: MapViewProps) 
           ? withCustomer(marker)
           : marker,
     )
-  }, [map, orders, riders, selection, nowSec, urgentBelowSec, attention, neighborhood])
+  }, [map, orders, riders, selection, nowSec, urgentBelowSec, attention, area])
 
   const describe = useCallback(
     (marker: MapMarker) => {
