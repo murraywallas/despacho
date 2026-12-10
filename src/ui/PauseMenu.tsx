@@ -33,6 +33,7 @@ function Switch({ label, on, onToggle }: { label: string; on: boolean; onToggle:
  */
 export function PauseMenu({ onClose, onShowShortcuts }: PauseMenuProps) {
   const levelId = useShiftStore((state) => state.levelId)
+  const freeDay = useShiftStore((state) => state.freeDay)
   const restartShift = useShiftStore((state) => state.restartShift)
   const showLevels = useScreenStore((state) => state.showLevels)
   const muted = useSoundStore((state) => state.muted)
@@ -82,10 +83,10 @@ export function PauseMenu({ onClose, onShowShortcuts }: PauseMenuProps) {
             <RotateCcw size={ICON_SIZE} aria-hidden />
             {t('pause.restart')}
           </button>
-          {levelId !== null && (
+          {(levelId !== null || freeDay !== null) && (
             <button type="button" className="pause-menu__secondary" onClick={showLevels}>
               <List size={ICON_SIZE} aria-hidden />
-              {t('results.levels')}
+              {t(freeDay !== null ? 'free.backToStart' : 'results.levels')}
             </button>
           )}
         </div>

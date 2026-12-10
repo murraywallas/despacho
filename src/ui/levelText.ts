@@ -1,12 +1,17 @@
-import { clock, levels } from '../game/balance'
+import { clock, levels, type PrototypeBalance } from '../game/balance'
 import type { MapLight } from '../map/nightStyle'
 import { balanceFor } from '../game/levels'
 import { hasText, t } from '../i18n'
 import { formatGameTime, type GameTime } from './formatClock'
 
+/** The game clock of a shift's rules: its own start hour. */
+export function gameTimeFrom(balance: PrototypeBalance): GameTime {
+  return { startHour: balance.shift.startHour, gameSecondsPerRealSecond: clock.gameSecondsPerRealSecond }
+}
+
 /** The game clock of a level: its own start hour. */
 export function gameTimeOf(levelId: string | null): GameTime {
-  return { startHour: balanceFor(levelId).shift.startHour, gameSecondsPerRealSecond: clock.gameSecondsPerRealSecond }
+  return gameTimeFrom(balanceFor(levelId))
 }
 
 /** "Almuerzo"; the id itself when es.json has no name for it. */

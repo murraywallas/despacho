@@ -7,7 +7,9 @@ import { useProgressStore } from '../store/progressStore'
 import { useScreenStore } from '../store/screenStore'
 import { useShiftStore } from '../store/shiftStore'
 import { formatRating } from './formatRating'
-import { moneyOfShift } from './moneyOfShift'
+import { freeFleetOf, moneyOfShift } from './moneyOfShift'
+import { FreePlayResultsActions } from './FreePlayResultsActions'
+import { useFreePlayStore } from '../store/freePlayStore'
 import { ShiftMoneySummary } from './ShiftMoneySummary'
 import { RatingBar } from './RatingBar'
 import { levelName, neighborhoodName } from './levelText'
@@ -41,6 +43,8 @@ export function ResultsScreen() {
   const orders = useShiftStore((state) => state.orderQueue.orders)
   const restartShift = useShiftStore((state) => state.restartShift)
   const levelId = useShiftStore((state) => state.levelId)
+  const freeDay = useShiftStore((state) => state.freeDay)
+  const freeMoneyKr = useFreePlayStore((state) => state.run?.moneyKr)
   const riders = useShiftStore((state) => state.riders)
   const best = useProgressStore((state) => state.best)
   const moneyKr = useProgressStore((state) => state.moneyKr)
@@ -117,8 +121,8 @@ export function ResultsScreen() {
         </dl>
 
         <ShiftMoneySummary
-          money={moneyOfShift(orders, riders, levelId)}
-          totalKr={levelId === null ? undefined : moneyKr}
+          money={moneyOfShift(orders, riders, freeFleetOf(levelId, freeDay))}
+          totalKr={freeDay !== null ? freeMoneyKr : levelId === null ? undefined : moneyKr}
         />
 
         <div className="results__lost" data-testid="results-lost">
@@ -138,29 +142,33 @@ export function ResultsScreen() {
           </p>
         </div>
 
-        <div className="results__actions">
-          {next && (
-            <button type="button" className="results__again" onClick={() => showBriefing(next)} autoFocus>
-              <ArrowRight size={ICON_SIZE} aria-hidden />
-              {t('results.nextLevel')}
+        {freeDay !== null ? (
+          <FreePlayResultsActions />
+        ) : (
+          <div className="results__actions">
+            {next && (
+              <button type="button" className="results__again" onClick={() => showBriefing(next)} autoFocus>
+                <ArrowRight size={ICON_SIZE} aria-hidden />
+                {t('results.nextLevel')}
+              </button>
+            )}
+            <button
+              type="button"
+              className={next ? 'results__secondary' : 'results__again'}
+              onClick={playAgain}
+              autoFocus={!next}
+            >
+              <RotateCcw size={ICON_SIZE} aria-hidden />
+              {t('results.playAgain')}
             </button>
-          )}
-          <button
-            type="button"
-            className={next ? 'results__secondary' : 'results__again'}
-            onClick={playAgain}
-            autoFocus={!next}
-          >
-            <RotateCcw size={ICON_SIZE} aria-hidden />
-            {t('results.playAgain')}
-          </button>
-          {levelId !== null && (
-            <button type="button" className="results__secondary" onClick={showLevels}>
-              <List size={ICON_SIZE} aria-hidden />
-              {t('results.levels')}
-            </button>
-          )}
-        </div>
+            {levelId !== null && (
+              <button type="button" className="results__secondary" onClick={showLevels}>
+                <List size={ICON_SIZE} aria-hidden />
+                {t('results.levels')}
+              </button>
+            )}
+          </div>
+        )}
       </section>
     </div>
   )
