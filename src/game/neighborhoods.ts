@@ -11,11 +11,10 @@ import vesterbroAddresses from '../../data/streets/vesterbro.addresses.json'
 import type { AddressBookFile } from './addressBook'
 import closures from '../../data/closures.json'
 import type { Closure } from './closures'
-import { routing, vehicles } from './balance'
+import { neighborhoods, routing, vehicles } from './balance'
 import { bikeProfile, createNetwork, vehicleProfile, type StreetNetwork } from './routing'
-import type { LonLat, StreetGraphFile } from './streetGraph'
+import { mergeStreetGraphs, sharesCrossings, type LonLat, type StreetGraphFile } from './streetGraph'
 
-/** Neighborhoods with streets, by the id of the Barrios tab. */
 /** Real addresses of each neighborhood (npm run addresses): where customers live, for show. */
 export const ADDRESSES: Readonly<Record<string, AddressBookFile>> = {
   norrebro: norrebroAddresses as unknown as AddressBookFile,
@@ -23,6 +22,7 @@ export const ADDRESSES: Readonly<Record<string, AddressBookFile>> = {
   frederiksberg: frederiksbergAddresses as unknown as AddressBookFile,
 }
 
+/** Neighborhoods with streets, by the id of the Barrios tab. */
 export const STREETS: Readonly<Record<string, StreetGraphFile>> = {
   norrebro: norrebro as unknown as StreetGraphFile,
   vesterbro: vesterbro as unknown as StreetGraphFile,
@@ -50,28 +50,130 @@ export function streetsOf(neighborhood: string): StreetGraphFile {
   return streets
 }
 
+/**
+ * An area of play: one neighborhood (a level) or several neighbors open at once (free play). Its neighborhoods in
+ * the order of the Barrios tab, each once, so the same set always gives the same streets and node ids.
+ */
+export function areaOf(area: string | readonly string[]): string[] {
+  const ids = typeof area === 'string' ? [area] : [...new Set(area)]
+  if (ids.length === 0) throw new Error('Un área de juego necesita al menos un barrio.')
+  const orderOf = (id: string) => neighborhoods[id]?.order ?? Number.MAX_SAFE_INTEGER
+  return ids.sort((a, b) => orderOf(a) - orderOf(b) || a.localeCompare(b))
+}
+
+const areaKey = (area: string | readonly string[]) => areaOf(area).join('+')
+
+/** True when two neighborhoods share streets along their border (Nørrebro and Frederiksberg do; Nørrebro and Vesterbro don't). */
+export function areNeighbors(a: string, b: string): boolean {
+  return a !== b && sharesCrossings(streetsOf(a), streetsOf(b))
+}
+
+/** True when every neighborhood of the area can be reached from the others through neighbors inside it. */
+export function isConnectedArea(area: string | readonly string[]): boolean {
+  const ids = areaOf(area)
+  const reached = new Set([ids[0]])
+  const queue = [ids[0]]
+  for (let i = 0; i < queue.length; i++) {
+    for (const other of ids) {
+      if (!reached.has(other) && areNeighbors(queue[i], other)) {
+        reached.add(other)
+        queue.push(other)
+      }
+    }
+  }
+  return reached.size === ids.length
+}
+
+const areaStreets = new Map<string, StreetGraphFile>()
+
+/**
+ * The streets of an area: a neighborhood's own file, or its neighborhoods joined along their borders. Only the
+ * neighborhoods of the area are loaded, never the whole city.
+ */
+export function streetsOfArea(area: string | readonly string[]): StreetGraphFile {
+  const ids = areaOf(area)
+  if (ids.length === 1) return streetsOf(ids[0])
+  const key = ids.join('+')
+  let streets = areaStreets.get(key)
+  if (!streets) {
+    if (!isConnectedArea(ids)) {
+      throw new Error(`Los barrios ${ids.join(', ')} no forman un área continua: falta un barrio vecino que los una.`)
+    }
+    streets = mergeStreetGraphs(ids.map(streetsOf))
+    areaStreets.set(key, streets)
+  }
+  return streets
+}
+
+/** Real addresses of an area: those of each of its neighborhoods, each street and number once. */
+export function addressesOfArea(area: string | readonly string[]): AddressBookFile {
+  const ids = areaOf(area)
+  const books = ids.map((id) => {
+    const book = ADDRESSES[id]
+    if (!book) throw new Error(`No hay direcciones para el barrio ${id}: falta correr npm run addresses.`)
+    return book
+  })
+  if (books.length === 1) return books[0]
+  const streets: string[] = []
+  const streetIds = new Map<string, number>()
+  const seen = new Set<string>()
+  const addresses: [number, number, number, string][] = []
+  for (const book of books) {
+    for (const [lon, lat, street, number] of book.addresses) {
+      const name = book.streets[street]
+      const key = `${name}\u0000${number}`
+      if (seen.has(key)) continue
+      seen.add(key)
+      let id = streetIds.get(name)
+      if (id === undefined) {
+        id = streets.length
+        streetIds.set(name, id)
+        streets.push(name)
+      }
+      addresses.push([lon, lat, id, number])
+    }
+  }
+  return {
+    attribution: books[0].attribution,
+    osmTimestamp: books.map((book) => book.osmTimestamp).sort()[0],
+    streets,
+    addresses,
+  }
+}
+
 const bikeNetworks = new Map<string, StreetNetwork>()
 const vehicleNetworks = new Map<string, StreetNetwork>()
 
-/** The streets as a bike sees them: addresses and restaurants are placed on this network. */
-export function bikeNetworkOf(neighborhood: string): StreetNetwork {
-  let network = bikeNetworks.get(neighborhood)
+/** The streets of an area as a bike sees them: addresses and restaurants are placed on this network. */
+export function bikeNetworkOfArea(area: string | readonly string[]): StreetNetwork {
+  const key = areaKey(area)
+  let network = bikeNetworks.get(key)
   if (!network) {
-    network = createNetwork(streetsOf(neighborhood), bikeProfile(routing))
-    bikeNetworks.set(neighborhood, network)
+    network = createNetwork(streetsOfArea(area), bikeProfile(routing))
+    bikeNetworks.set(key, network)
   }
   return network
 }
 
-/** The streets as a vehicle of the Vehículos tab sees them. */
-export function networkOf(neighborhood: string, vehicle: string): StreetNetwork {
-  const key = `${neighborhood}:${vehicle}`
+/** The streets of an area as a vehicle of the Vehículos tab sees them. */
+export function networkOfArea(area: string | readonly string[], vehicle: string): StreetNetwork {
+  const key = `${areaKey(area)}:${vehicle}`
   let network = vehicleNetworks.get(key)
   if (!network) {
     const row = vehicles[vehicle]
     if (!row) throw new Error(`El vehículo ${vehicle} no está en la hoja Vehículos.`)
-    network = createNetwork(streetsOf(neighborhood), vehicleProfile(vehicle, row, routing))
+    network = createNetwork(streetsOfArea(area), vehicleProfile(vehicle, row, routing))
     vehicleNetworks.set(key, network)
   }
   return network
+}
+
+/** The streets as a bike sees them: addresses and restaurants are placed on this network. */
+export function bikeNetworkOf(neighborhood: string): StreetNetwork {
+  return bikeNetworkOfArea(neighborhood)
+}
+
+/** The streets as a vehicle of the Vehículos tab sees them. */
+export function networkOf(neighborhood: string, vehicle: string): StreetNetwork {
+  return networkOfArea(neighborhood, vehicle)
 }
